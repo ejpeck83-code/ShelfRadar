@@ -175,7 +175,31 @@ $('menu').addEventListener('click', (e) => {
   else if (b.dataset.music) { sound.init(); if ((b.dataset.music === '1') !== sound.musicOn) sound.toggleMusic(); menuState(); }
   else if (b.id === 'b-whistle') { sound.init(); ride.whistle(); }
   else if (b.id === 'm-close') openMenu(false);
+  else if (b.id === 'm-track') $('m-track-file').click();
+  else if (b.id === 'm-track-clear') { trackStore(null); sound.setTrack(null); trackLabel(null); }
 });
+// the cocoa song slot: an audio file from this device, kept on this device (IndexedDB), never in the build
+function trackDB(mode, fn) {
+  try {
+    const rq = indexedDB.open('npe', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('files');
+    rq.onsuccess = () => { try { fn(rq.result.transaction('files', mode).objectStore('files')); } catch (e) { /* (no storage here) */ } };
+  } catch (e) { /* (no storage here) */ }
+}
+function trackStore(rec) { trackDB('readwrite', (s) => (rec ? s.put(rec, 'cocoa') : s.delete('cocoa'))); }
+function trackLabel(name) {
+  $('m-track-name').hidden = !name; $('m-track-name').textContent = name ? 'Playing in the cocoa scene: ' + name : '';
+  $('m-track-clear').hidden = !name;
+}
+$('m-track-file').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const bytes = await f.arrayBuffer();
+  sound.init(); await sound.setTrack(bytes);
+  if (!sound.track) { trackLabel(null); caption("That file won't play here"); return; }
+  trackStore({ name: f.name, bytes }); trackLabel(f.name);
+});
+trackDB('readonly', (s) => { const g = s.get('cocoa'); g.onsuccess = () => { if (g.result) { sound.setTrack(g.result.bytes); trackLabel(g.result.name); } }; });
 // press and hold the rivet (0.7 s, a ring fills); a keyboard opens it at once
 {
   const g = $('grownup');

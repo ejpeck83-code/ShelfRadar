@@ -16,6 +16,7 @@ export class Sound {
     this.master.connect(comp).connect(ctx.destination);
     this.music = ctx.createGain(); this.music.gain.value = 0; this.music.connect(this.master);
     this.sfx = ctx.createGain(); this.sfx.gain.value = 0.55; this.sfx.connect(this.master);
+    this.decodeTrack();
     const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.noise = buf;
@@ -70,6 +71,41 @@ export class Sound {
     this.setWind(0);
   }
 
+  // the grown-ups' own cocoa song (an audio file chosen on this device, never part of the build): its
+  // silent lead-in skipped, faded in over the music box (which fades out), faded out again after
+  async setTrack(bytes) {
+    this.trackBytes = bytes; this.track = null;
+    if (bytes && this.ctx) await this.decodeTrack();
+  }
+  async decodeTrack() {
+    if (!this.trackBytes || !this.ctx || this.track) return;
+    try {
+      const buf = await this.ctx.decodeAudioData(this.trackBytes.slice(0));
+      const d = buf.getChannelData(0);
+      let i = 0; while (i < d.length && Math.abs(d[i]) < 0.02) i++;
+      this.track = buf; this.trackFrom = Math.max(0, i / buf.sampleRate - 0.05);
+    } catch (e) { this.track = null; }
+  }
+  playTrack() {
+    if (!this.ctx || !this.track || this.trackSrc) return false;
+    const ctx = this.ctx, t = ctx.currentTime, src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = this.track; src.loop = true; src.loopStart = this.trackFrom; src.loopEnd = this.track.duration;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(this.musicOn ? 0.75 : 0, t + 1.5);
+    src.connect(g).connect(this.master); src.start(t, this.trackFrom);
+    this.trackSrc = src; this.trackGain = g;
+    const m = this.music.gain; m.cancelScheduledValues(t); m.setValueAtTime(m.value, t); m.linearRampToValueAtTime(0, t + 1.2);
+    return true;
+  }
+  stopTrack(fade = 2.2) {
+    if (!this.trackSrc) return;
+    const t = this.ctx.currentTime, g = this.trackGain.gain, src = this.trackSrc;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade);
+    src.stop(t + fade + 0.05); this.trackSrc = null;
+    const m = this.music.gain; m.cancelScheduledValues(t); m.setValueAtTime(m.value, t);
+    m.linearRampToValueAtTime(this.musicOn && !this.ducked ? 0.5 : 0, t + fade);
+    this.pos = 0; this.next = 0;                          // (the theme again, from its top)
+  }
+
   // another tune for a while (null: back to the theme), from its top
   setTune(t) { if (this.tune === t) return; this.tune = t; this.pos = 0; this.next = 0; }
 
@@ -83,6 +119,7 @@ export class Sound {
     else { this.pos = 0; this.next = 0; g.linearRampToValueAtTime(this.musicOn ? 0.5 : 0, t + 0.3); }
   }
   toggleMusic() {
+    if (this.trackGain) this.trackGain.gain.value = this.musicOn ? 0 : 0.75;   // (the cocoa song mutes with the music)
     this.musicOn = !this.musicOn;
     if (this.ctx) this.music.gain.value = this.musicOn && !this.ducked ? 0.5 : 0;
   }

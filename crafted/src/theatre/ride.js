@@ -479,7 +479,11 @@ export class Ride {
     this.apply(t);
     // the cocoa song while the cocoa's out (then the theme again, from its top)
     const cocoaOn = sim.cocoaT != null && sim.cocoaT < 17;
-    if (cocoaOn !== !!this.cocoaSong && this.snd.setTune) { this.cocoaSong = cocoaOn; this.snd.setTune(cocoaOn ? COCOA_TUNE : null); }
+    if (cocoaOn !== !!this.cocoaSong && this.snd.setTune) {     // (the grown-ups' own song if they chose one, else ours)
+      this.cocoaSong = cocoaOn;
+      if (cocoaOn) { if (!(this.snd.playTrack && this.snd.playTrack())) this.snd.setTune(COCOA_TUNE); }
+      else { if (this.snd.stopTrack) this.snd.stopTrack(); this.snd.setTune(null); }
+    }
     if (this.cocoa) { this.cocoa.update(dt, t); this.cocoa.kids(arrived && (sim.state === 'fade' || sim.t > 1.5)); }
     if (this.finale) this.finale.update(dt, t);
     if (this.cele > 0.5 && this.hooks.sfx && (this.nextJingle = (this.nextJingle ?? 2) - dt) <= 0) {   // Santa's team stamps, its bells ring
@@ -627,7 +631,7 @@ export class Ride {
   alighting(ta, t) {
     const st = this.st;
     if (!this.alight) {
-      const order = ['conductor', 'child_red', 'child_green'];
+      const order = ['conductor', 'child_red', 'child_green', 'child_mustard', 'child_blue'];
       this.alight = this.bodies.filter((n) => n.L.set === 'arrive' && order.includes(n.L.body)).sort((a, b) => order.indexOf(a.L.body) - order.indexOf(b.L.body));
     }
     this.alight.forEach((n, k) => {

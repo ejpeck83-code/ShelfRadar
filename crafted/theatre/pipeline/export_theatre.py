@@ -212,6 +212,21 @@ for k, who in enumerate(('child_red', 'child_green')):
     dy = 842 - y1 + (by['L08p_' + who]['rect'][3] - y1)
     L['rect'] = [x0 + dx, y0 + dy, x1 + dx, y1 + dy]; L['z'] = -155.5 + 0.5 * k
     puppet(who, L, pup[who], 'depart', 'D08p_', {'board': k}, '_d')
+
+
+def kid_at(who, cx, z, body_h=168, feet=842):
+    """A new child's posed picture, laid out standing with their body body_h frame px tall at cx."""
+    R = pup[who]; body = Image.open('parts/%s_body.png' % who)
+    sc = body_h / body.height
+    x0 = cx - (R['offset'][0] + body.width / 2) * sc
+    y1 = feet + (R['size'][1] - R['offset'][1] - body.height) * sc
+    return {'rect': [x0, y1 - R['size'][1] * sc, x0 + R['size'][0] * sc, y1], 'z': z, 'tint': by['L08p_child_red']['tint']}
+
+
+# the other two children (kids_cut.py): they board at the town too, and step off at the North Pole
+for k, (who, cx) in enumerate((('child_mustard', 1806), ('child_blue', 1892))):
+    puppet(who, kid_at(who, cx, -155 + 0.5 * k), pup[who], 'depart', 'D08p_', {'board': 2 + k}, '_d')
+    puppet(who, kid_at(who, (1838, 1918)[k], -157.5 + 0.5 * k), pup[who], 'arrive', 'L08p_')
 for k, who in enumerate(('lady', 'gentleman', 'grandma')):
     bname = puppet(who, dby['D08p_' + who], TRV[who], 'depart', 'D08p_')
     dskip.add('D08p_' + who)

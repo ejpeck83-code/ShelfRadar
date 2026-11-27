@@ -12,6 +12,7 @@ from puppetlib import shadow
 SIDE = (164, 175, 1470, 573)           # the coach's side panel on cut/u03_coach.png (the flap)
 BLEED = 16                             # the inside reaches this far under the shell all round
 FOLK_H = 345                           # a seated traveller's height, in coach-picture px
+KID_H = 300                            # a seated child's
 
 
 def mirror_wood(patch, w, h):
@@ -81,9 +82,10 @@ def build(cimg, co, webp, by):
     # the travellers, sitting on the bench: knees just under the coach's floor line (hidden by it)
     meta = {'lamps': lamps, 'folk': [], 'side': R(*SIDE), 'hinge': hinge}
     k = None
-    for i, (who, u) in enumerate((('lady', 0.2), ('gentleman', 0.5), ('grandma', 0.8))):
+    # (only children ride: the four of them on the bench, kids_cut.py)
+    for i, (who, u) in enumerate((('sit_red', 0.14), ('sit_green', 0.38), ('sit_mustard', 0.62), ('sit_blue', 0.86))):
         body = Image.open('parts/cocoa_%s_body.png' % who).convert('RGBA')
-        k = FOLK_H / body.height                            # coach px per sheet px
+        k = KID_H / body.height                             # coach px per sheet px
         bw, bh = body.width * k, body.height * k
         bx = x0 + (x1 - x0) * u - bw / 2
         by1 = y1 + 22
@@ -113,18 +115,18 @@ def build(cimg, co, webp, by):
         cup_mouth = F(sL[0] + (cm[0] - rig[who]['mug_pin'][0]) * k, sL[1] + (cm[1] - rig[who]['mug_pin'][1]) * k)
         # the mug's cocoa, for the marshmallows: the mug is the right part of the arm picture, its top
         # a little below the steam's feathered top
-        mx = sL[0] + (mug.width * 0.78 - rig[who]['mug_pin'][0]) * k
-        my = sL[1] + (mug.height * 0.42 - rig[who]['mug_pin'][1]) * k
+        mx, my = cup_mouth
         meta['folk'].append({'who': who, 'mug': F(mx, my), 'mouth': cup_mouth, 'shoulder': F(*sL), 'x': F(x0 + (x1 - x0) * u, 0)[0]})
     # the conductor: walking the aisle in front of the bench with the cocoa pot (his own puppet from the
     # station, the pot arm pinned at his shoulder stud), his head under the roof, his feet below the floor
     # line. He's laid out where he pours for the first of them; the ride walks him in, along and out.
-    PJ = json.load(open('parts/puppets.json'))['conductor']
-    cb = Image.open('parts/conductor_body.png').convert('RGBA')
-    kc = 440 / cb.height                                         # coach px per conductor-sheet px
-    pot = Image.open('parts/cocoa_pot_arm.png').convert('RGBA')
-    pp, kp = rig['pot']['pin'], kc * 1.12                        # (the pot arm's sleeve as thick as his own)
-    spout = ((pot.width - 12 - pp[0]) * kp, (70 - pp[1]) * kp)   # the spout, from the pin
+    # (the cocoa crew: a penguin waiter with the pot does the pouring, kids_cut.py)
+    PJ = {'eyelets': rig['peng']['eyelets'], 'arms': {'L': {'pin': rig['peng']['flip_pin']}}}
+    cb = Image.open('parts/peng_pot_body.png').convert('RGBA')
+    kc = 330 / cb.height                                         # coach px per penguin-sheet px
+    pot = Image.open('parts/peng_pot_arm.png').convert('RGBA')
+    pp, kp = rig['peng']['pot_pin'], kc
+    spout = ((rig['peng']['spout'][0] - pp[0]) * kp, (rig['peng']['spout'][1] - pp[1]) * kp)   # the spout, from the pin
     ey = PJ['eyelets']['R']
     first = meta['folk'][0]['mouth']
     mx0 = (first[0] - cx0) / cs                                  # the first cup's mouth, coach px
@@ -136,7 +138,7 @@ def build(cimg, co, webp, by):
     sx, sy = bx + ey[0] * kc, by1 - bhgt + ey[1] * kc
     piece('c_pot', pot, R(sx - pp[0] * kp, sy - pp[1] * kp, sx - pp[0] * kp + pot.width * kp, sy - pp[1] * kp + pot.height * kp), Z - 2.5, thick=1,
           relief=0.5, pivot=F(sx, sy), parent='c_conductor', cocoa={'role': 'pot'})
-    al = Image.open('parts/conductor_arm_L.png').convert('RGBA')
+    al = Image.open('parts/peng_pot_flip.png').convert('RGBA')
     lp, le = PJ['arms']['L']['pin'], PJ['eyelets']['L']
     lx, ly = bx + le[0] * kc, by1 - bhgt + le[1] * kc
     piece('c_conductor_arm', al, R(lx - lp[0] * kc, ly - lp[1] * kc, lx - lp[0] * kc + al.width * kc, ly - lp[1] * kc + al.height * kc), Z - 2.55,

@@ -114,6 +114,9 @@
   <div class="row"><span>The ride</span><button type="button" data-ride="bedtime">Bedtime</button><button type="button" data-ride="long">The long way</button></div>
   <div class="row"><span>Music</span><button type="button" data-music="1">On</button><button type="button" data-music="0">Off</button></div>
   <div class="row"><span>Camera</span><button type="button" data-view="stage">The stage</button><button type="button" data-view="close">Close up</button></div>
+  <div class="row"><span>Cocoa song</span><button type="button" id="m-track">Choose a file</button><button type="button" id="m-track-clear" hidden>Ours</button>
+    <input type="file" id="m-track-file" accept="audio/*" hidden></div>
+  <p class="keys" id="m-track-name" hidden></p>
   <div class="row"><span>Whistle</span><button type="button" id="b-whistle">Toot</button></div>
   <p class="keys">Keys: Space punches the ticket, W whistles, C camera, M music.</p>
   <button type="button" id="m-close" aria-label="Close">&times;</button>

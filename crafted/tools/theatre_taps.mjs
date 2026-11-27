@@ -34,8 +34,8 @@ const T = [
   [3270, 'K41_snowman', 'snowman'], [3500, 'K41_seal', 'seal'], [3890, 'T53_igloo', 'building'],
   [4870, 'N61_workshop', 'building', 'workshop'], ['arrived', 'p_conductor_body', 'conductor'], ['arrived', 'p_child_red_body', 'child', 'child'],
   ['arrived', 'L08q_gift_red', 'gift', 'gift'], ['arrived', 'loco_body', 'train', 'train'],
-  ['cocoa:5.4', 'c_pot', 'pot'], ['cocoa:12.3', 'c_gentleman_mug', 'mug', 'mug'], ['cocoa:12.3', 'c_grandma_body', 'grownup'],
-  ['cocoa:3.0', 'c_lady_cup', 'mug', 'cup'], ['fly:4.5', 'SKY', 'sleigh', 'flyby'],
+  ['cocoa:5.4', 'c_pot', 'pot'], ['cocoa:12.3', 'c_sit_green_mug', 'mug', 'mug'], ['cocoa:12.3', 'c_sit_mustard_body', 'child'],
+  ['cocoa:3.0', 'c_sit_red_cup', 'mug', 'cup'], ['cocoa:7.3', 'c_conductor', 'penguin'], ['fly:3.3', 'SKY', 'sleigh', 'flyby'],
   ['arrived', 'p_child_red_mug', 'mug'], ['fin', 'N65_sleigh', 'sleigh', 'sleigh'], ['fin', 'N65_caribou_0', 'team'],
   ['fin:12', 'N66_santa_stand', 'santa', 'santa'], ['fin:7.5', 'N67_toy_bear', 'toy'], ['fin:18', 'N66_sack_closed', 'sleigh'], ['fin:18', 'N66_santa_sit', 'santa'],
 ];
@@ -52,7 +52,7 @@ for (const [where, name, want, pic] of T) {
     else if (String(where).startsWith('cocoa:')) N.cocoaAt(Number(where.slice(6)));
     else if (String(where).startsWith('fly:')) N.flyAt(Number(where.slice(4)));
     else ride.jump(where);
-    const ticks = where === 'arrived' ? 165 : where === 'fin' ? 420 : String(where).startsWith('fin:') ? Math.round(Number(where.slice(4)) * 30) : 4;
+    const ticks = where === 'arrived' ? 200 : where === 'fin' ? 420 : String(where).startsWith('fin:') ? Math.round(Number(where.slice(4)) * 30) : 4;
     for (let i = 0; i < ticks; i++) N.tick(1 / 30);   // (fin: the camera drawn back to the tree; fin:<s>: that long after arriving)
     N.draw();
     if (name === 'SKY') name = N.ride.skies[N.ride.skyPick].L.name;   // (whichever elf is flying this ride)
@@ -63,7 +63,7 @@ for (const [where, name, want, pic] of T) {
     mesh.geometry.computeBoundingBox();
     const box = mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
     const c = box.getCenter(new mesh.position.constructor());
-    if (/^c_\w+_body$|^N66_santa_sit$/.test(name)) c.y = box.max.y - (box.max.y - box.min.y) * 0.2;   // (seated: the face, clear of the mug or the sleigh's side)
+    if (/^c_\w+_body$|^N66_santa_sit$|^p_(lady|gentleman|grandma)_body$/.test(name)) c.y = box.max.y - (box.max.y - box.min.y) * 0.2;   // (seated: the face, clear of the mug or the sleigh's side)
     c.project(N.camera);
     const x = (c.x + 1) / 2 * innerWidth, y = (1 - c.y) / 2 * innerHeight;
     if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return { err: 'off screen', x, y };

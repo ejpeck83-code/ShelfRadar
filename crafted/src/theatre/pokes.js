@@ -11,7 +11,7 @@ import * as THREE from 'three';
 const KINDS = [
   [/^N69_/, 'elf'],                                        // (the hidden elf: found!)
   [/^N68_/, 'sleigh'],                                     // (Santa flying over the tundra)
-  [/^c_\w+_(mug|cup)$|^p_child_\w+_mug$/, 'mug'], [/^c_pot$/, 'pot'], [/^c_(lady|gentleman|grandma)_/, 'grownup'],
+  [/^c_\w+_(mug|cup)$|^p_child_\w+_mug$/, 'mug'], [/^c_pot$/, 'pot'], [/^c_sit_/, 'child'], [/^c_conductor/, 'penguin'], [/^c_(lady|gentleman|grandma)_/, 'grownup'],
   [/^coach_inside$/, 'lamp'], [/^coach_seats$/, 'snow'],
   [/^N67_toy_/, 'toy'], [/^N66_santa/, 'santa'], [/^N66_sack/, 'sleigh'],
   [/^N65_caribou/, 'team'], [/^N65_lantern/, 'lamp'], [/^N65_/, 'sleigh'],
@@ -33,6 +33,7 @@ const kindOf = (name) => (KINDS.find(([re]) => re.test(name)) || [null, 'other']
 // what each kind does: m = motion (hop n times h frame px high, wobble a rad c times, spin, squash,
 // flutter) over D seconds; snd = its sound; wave = the arms wave too; spark / poof / snowFall / glow
 const DO = {
+  penguin: { m: 'hop', n: 2, h: 16, D: 0.6, snd: 'squeak', wave: true },
   mug: { m: 'wobble', a: 0.1, c: 2, D: 0.6, snd: 'plip', marsh: true },
   pot: { m: 'wobble', a: 0.14, c: 1.5, D: 0.8, snd: 'pour' },
   sleigh: { m: 'wobble', a: 0.04, c: 2, D: 0.8, snd: 'jingle', spark: true },
@@ -73,7 +74,7 @@ const DO = {
   snow: { snd: 'pff', poof: true },
   other: { m: 'wobble', a: 0.03, c: 2, D: 0.6, snd: 'pop' },
 };
-const CHARACTER = new Set(['mug', 'pot', 'sleigh', 'team', 'santa', 'toy', 'train', 'conductor', 'child', 'elf', 'grownup', 'owl', 'seal', 'bear', 'deer', 'fox', 'rabbit', 'squirrel', 'skater', 'snowman', 'gift', 'star', 'ribbon', 'sign', 'lamp', 'clock', 'flag']);
+const CHARACTER = new Set(['penguin', 'mug', 'pot', 'sleigh', 'team', 'santa', 'toy', 'train', 'conductor', 'child', 'elf', 'grownup', 'owl', 'seal', 'bear', 'deer', 'fox', 'rabbit', 'squirrel', 'skater', 'snowman', 'gift', 'star', 'ribbon', 'sign', 'lamp', 'clock', 'flag']);
 const SPARK_COLORS = [[1, 0.86, 0.5], [1, 0.95, 0.75], [0.75, 0.9, 1], [1, 0.7, 0.6]];
 const SLACK_PX = 28;                      // a big finger: how far round the tap a character still counts
 
