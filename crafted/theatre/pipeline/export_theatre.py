@@ -288,9 +288,9 @@ ROWS = {   # master piece: how it repeats (fy: how much it follows the line's he
     'L04b_snow_far': {'fy': 0.85, 'mirror': True, 'trim': [0.008, 0.006]},
     'L05_trees': {'fy': 0.9, 'overlap': 0.06, 'whole': True, 'gaps': [[['TUNDRA', 60], ['CITY', -140]]]},   # no trees on the tundra
     'L05b_snow_mid': {'fy': 0.95, 'mirror': True, 'trim': [0.008, 0.006]},
-    'L08_track': {'fy': 1, 'overlap': 0.02, 'to': ['STOP', 68],                                # the buffer: the end of the line
-                  'twist': dict({k: _TW[k] for k in ('from', 'to', 'R')}, axis=(911 - 903) / 52),   # the corkscrew (rail line above the strip's middle)
-                  'gaps': [[['BOTTOM', 14], ['ICE_END', -14]], CREEKS[0], PLUNGE]},   # lost under the ice; the trestles have their own rails
+    'L08_track': dict({'fy': 1, 'overlap': 0.02, 'to': ['STOP', 68]},                          # the buffer: the end of the line
+                  **({'twist': dict({k: _TW[k] for k in ('from', 'to', 'R')}, axis=(911 - 903) / 52)} if _TW.get('from') else {}),
+                  gaps=[[['BOTTOM', 14], ['ICE_END', -14]], CREEKS[0], PLUNGE]),   # lost under the ice; the trestles have their own rails
     'L10_felt_ground': {'fy': 1, 'mirror': True, 'trim': [0.004, 0.004], 'gaps': [LAKE] + CREEKS},
     'L10_snow_back': {'fy': 1, 'overlap': 0.12, 'gaps': [LAKE] + CREEKS},
     'L10_snow_back2': {'fy': 1, 'overlap': 0.12, 'gaps': [LAKE] + CREEKS},

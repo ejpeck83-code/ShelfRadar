@@ -170,7 +170,7 @@ export class Ride {
     this.startles = [['F27_owl', 'fly'], ['F25_rabbit', 'hop']].map(([name, how]) => ({ n: st.nodes.get(name), how, t0: null, done: false })).filter((s) => s.n);
     // the stage floor behind the line, but where the ground is cut away: the creeks' gorges (route.js
     // CREEKS, the corkscrew over the second), the drop off the crest down to the lake, the lake
-    this.floor = new Floor(this, st, [[805, 955, -230], [1150, 1350, -230], [R.EDGE - 10, R.ICE_END + 30]]);
+    this.floor = new Floor(this, st, [[805, 955, -230], [R.EDGE - 10, R.ICE_END + 30]]);
     for (const row of st.rows) {
       const F = row.L.row && row.L.row.fly;
       if (!F || row.child) continue;

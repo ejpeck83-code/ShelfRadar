@@ -1,7 +1,7 @@
 # The forest (route START..CLIMB): the felt treeline behind the line; single trees between it and the
 # rails and, now and then, one close to the lens; logs, stumps, rocks in the snow; the North Pole
 # sign; the woodland animals in their places; the first creek crossed on the popsicle-stick trestle;
-# the second creek crossed by the corkscrew, which twists over the same trestle without its rails.
+# (the second creek and its corkscrew were cut: the forest runs on there).
 # Rows repeat along the line with their own long periods (so the forest never lines up the same way
 # twice); sets stand at one point of it. hero.py finds where the line falls on the frame.
 # Writes layers_forest/ (+ twist.json for the corkscrew and the creeks).
@@ -39,7 +39,7 @@ COCOA_GAP = [640, 880]                     # nothing near the lens while the coa
 def scatter(name, img, cx, h, z, tint, k, gap, **kw):
     """A row of one piece every so often along the forest: period = (1 + k) x its width."""
     F.piece(name, img, at_h(img, cx, ground(z) + 10, h), z, tint, shadow_gap=gap,
-            row=dict(FOREST, id=name, fy=1, whole=True, overlap=-k, gaps=[GAP1, GAP2, OWL_GAP]), **kw)
+            row=dict(FOREST, id=name, fy=1, whole=True, overlap=-k, gaps=[GAP1, OWL_GAP]), **kw)
 
 
 # ---- the treeline behind the line ----
@@ -55,15 +55,15 @@ scatter('F21_little', cut('forest_tree_little'), 1640, 190, -170, TREE_T, 6.9, 1
 scatter('F21_snowfir', cut('forest_tree_snowfir'), 980, 200, -160, TREE_T, 4.1, 16)
 sp, pn = cut('forest_tree_spruce'), cut('forest_tree_pine')
 F.piece('F22_near_spruce', sp, at_h(sp, 300, 1270, 1000), 160, NEAR_T, blur=2.0, shadow_gap=60,
-        row=dict(FOREST, id='F22_near_spruce', fy=1, whole=True, overlap=-13.7, gaps=[GAP1, GAP2, COCOA_GAP]))
+        row=dict(FOREST, id='F22_near_spruce', fy=1, whole=True, overlap=-13.7, gaps=[GAP1, COCOA_GAP]))
 F.piece('F22_near_pine', pn, at_h(pn, 1500, 1260, 940), 150, NEAR_T, blur=2.0, shadow_gap=60,
-        row=dict(FOREST, id='F22_near_pine', fy=1, whole=True, overlap=-17.9, gaps=[GAP1, GAP2, COCOA_GAP]))
+        row=dict(FOREST, id='F22_near_pine', fy=1, whole=True, overlap=-17.9, gaps=[GAP1, COCOA_GAP]))
 
 
 # ---- logs, stumps and rocks in the near snow (low, so they only lap the wheels), and behind the line ----
 def near(name, img, cx, h, z, k):
     F.piece(name, img, at_h(img, cx, 1012 + (z - 62) * 1.2, h), z, PROP_T, shadow_gap=18,
-            row=dict(FOREST, id=name, fy=1, whole=True, overlap=-k, gaps=[GAP1, GAP2, COCOA_GAP]))
+            row=dict(FOREST, id=name, fy=1, whole=True, overlap=-k, gaps=[GAP1, COCOA_GAP]))
 
 
 near('F23_rock_big', cut('forest_rock_big'), 300, 120, 66, 9.3)
@@ -159,32 +159,9 @@ CW = TWID * 1.32
 F.piece('F28_creek', ck, [926 - CW / 2, 1100, 926 + CW / 2, 1100 + 1.7 * CW * ck.height / ck.width], -99.5, (0.72, 0.78, 0.98), shadow_gap=10)
 gorge_and_banks('creek1', TWID)
 
-# ---- the corkscrew over the second creek: the trestle without its rails, the twisted track over it,
-#      popsicle-stick stilts (cut from the North Pole signpost's stick) from the deck up to the track ----
-F.set = 'corkscrew'
-SPAN = (TW1 - TW0) * 8 / 0.4677
-FW = SPAN + 120
-fsc = FW / fr.width
-deck = 934
-F.piece('F29_trestle', fr, [926 - FW / 2, deck, 926 + FW / 2, deck + fr.height * fsc], -116, (0.78, 0.74, 0.82), shadow_gap=18)
-CW2 = FW * 1.22
-F.piece('F29_creek', ck, [926 - CW2 / 2, deck + fr.height * fsc - 70, 926 + CW2 / 2, deck + fr.height * fsc - 70 + 1.5 * CW2 * ck.height / ck.width],
-        -99.5, (0.72, 0.78, 0.98), shadow_gap=10)
-gorge_and_banks('corkscrew', FW)
-sign = [p for p, o in split(Image.open('cut/u63_np_props.png'))][1]
-stick = sign.crop((0, int(sign.height * 0.77), sign.width, sign.height))
-stick = stick.crop(stick.getchannel('A').getbbox())
-n = 12
-for i in range(n):
-    d = (TW0 - 1250 + (i + 0.5) * (TW1 - TW0) / n) * 8                 # scene x from the loco's middle
-    z = -118
-    x, top = px_at(XL + d, z)[0], px_at(XL + d, z, yw=-160.93 + 2 * TWR + 6)[1]
-    w = 22
-    F.piece('F20_stilt_%d' % i, stick.resize((max(8, int(stick.width * 0.4)), stick.height)), [x - w / 2, top, x + w / 2, deck + 4], z,
-            (0.66, 0.62, 0.74), shadow_gap=10, shadow_parent=True, pivot=[x, deck + 4], stilt={'base': deck + 4, 'top': top})
+# (the corkscrew over the second creek is gone: the forest just carries on there)
 
 F.sets = {'forest_sign': ['START', 190], 'summit_sign': ['CREST', -30], 'forest_glade': 420, 'forest_stump': 640, 'forest_owl': 1480,
-          'creek1': CREEK1, 'corkscrew': CREEK2}
-F.twist = {'from': TW0, 'to': TW1, 'R': TWR}
+          'creek1': CREEK1}
 F.dump()
-json.dump(dict(F.twist, creeks=[GAP1, GAP2]), open('layers_forest/twist.json', 'w'))
+json.dump({'from': None, 'creeks': [GAP1]}, open('layers_forest/twist.json', 'w'))   # (no corkscrew)
