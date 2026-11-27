@@ -194,20 +194,26 @@ for i, (n, cx, h, z) in enumerate(TOYS):
     N.piece('N67_toy_' + n, img, at_h(img, cx, ground(z) - 10, h), z + i * 0.01, (0.9, 0.88, 0.92), shadow_gap=8, shadow_parent=True,
             santa={'toy': i})
 
-# ---- the surprise on the tundra: Santa's sleigh, far off, crossing the northern lights. The same
-#      pieces as the sleigh above (Santa sitting with the reins and his bell, the sack tied up behind
-#      him, the team out in front) glued into one small card; it flies in front of the far mountains
-#      (its shadow on them), behind the trees and the hills, and the ride flies it across
-#      (theatre/ride.js skyRide). It follows the camera, like the aurora. ----
-FLYBY = ['N65_caribou_1', 'N65_bells_1', 'N65_seatback', 'N66_sack_closed', 'N66_santa_sit', 'N66_santa_sit_reins', 'N66_santa_sit_bell',
-         'N65_runners', 'N65_sleigh', 'N65_lantern', 'N65_trace', 'N65_caribou_0', 'N65_bells_0', 'N65_rein']
+# ---- the surprise on the tundra: an elf taking Santa's sleigh out for a test flight (before Santa needs
+#      it: it's parked under the giant tree when the train gets in). The same pieces as the sleigh
+#      above, with the jolly elf in Santa's seat and no sack, glued into one small card; it flies in
+#      front of the far mountains (its shadow on them), behind the trees and the hills, and the ride
+#      flies it across, loop-the-loop and all (theatre/ride.js skyRide). It follows the camera, like
+#      the aurora. ----
+FLYBY = ['N65_caribou_1', 'N65_bells_1', 'N65_seatback', 'elf', 'N65_runners', 'N65_sleigh', 'N65_lantern', 'N65_trace', 'N65_caribou_0',
+         'N65_bells_0', 'N65_rein']
 _e = {e['name']: e for e in N.L}
+_elf = Image.open('cut/elf_jolly.png')
+_eh = (TR[3] - TR[1]) * 0.98                                   # the elf in Santa's seat, sat down behind the sleigh's side
+_ew = _eh * _elf.width / _elf.height
+_ecx = (TR[0] + TR[2]) / 2
+_e['elf'] = {'name': 'elf', 'img': None, 'im': _elf, 'rect': [_ecx - _ew / 2, belt + 0.46 * Bh - _eh, _ecx + _ew / 2, belt + 0.46 * Bh], 'z': sz - 1.2, 'tint': list(SANTA_T)}
 _parts = sorted((_e[n] for n in FLYBY if n in _e), key=lambda e: (e['z'], FLYBY.index(e['name'])))
 _x0 = min(e['rect'][0] for e in _parts); _y0 = min(e['rect'][1] for e in _parts)
 _x1 = max(e['rect'][2] for e in _parts); _y1 = max(e['rect'][3] for e in _parts)
 comp = Image.new('RGBA', (int(_x1 - _x0) + 8, int(_y1 - _y0) + 8), (0, 0, 0, 0))
 for e in _parts:
-    im = Image.open(os.path.join(N.dir, e['img'])).convert('RGBA')
+    im = (e['im'] if e.get('im') else Image.open(os.path.join(N.dir, e['img']))).convert('RGBA')
     r = e['rect']
     im = im.resize((max(1, round(r[2] - r[0])), max(1, round(r[3] - r[1]))), Image.LANCZOS)
     t = np.array(e['tint'], np.float32) / np.array(SLEIGH_T, np.float32)   # (each piece's own tint, relative to the card's)

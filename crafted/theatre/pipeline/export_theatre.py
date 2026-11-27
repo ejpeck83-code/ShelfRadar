@@ -199,9 +199,21 @@ for who in ('conductor', 'child_red', 'child_green'):
         if n in by:
             e = dict(by[n]); e['img'] = art_of(by[n]); e['parent'] = bname; e['flicker'] = 0.12; e['set'] = 'arrive'
             scene.append(e); skip.add(n)
+# the station at the North Pole is a flat front: its folded-back side wall and roof (prep.py) never met
+# the front's eave, and read as a broken card beside it
+skip.update(('L06b_side', 'L06c_roofside'))
 dskip = set()
+# the town's station: the grown-ups see the children off (they stay on the platform and wave); the two
+# children board, and they're the ones who step off at the North Pole (ride.js alight)
+for k, who in enumerate(('child_red', 'child_green')):
+    L = dict(by['L08p_' + who])
+    x0, y0, x1, y1 = L['rect']
+    dx = (1572, 1690)[k] - x0 if who == 'child_red' else (1690 - x0)
+    dy = 842 - y1 + (by['L08p_' + who]['rect'][3] - y1)
+    L['rect'] = [x0 + dx, y0 + dy, x1 + dx, y1 + dy]; L['z'] = -155.5 + 0.5 * k
+    puppet(who, L, pup[who], 'depart', 'D08p_', {'board': k}, '_d')
 for k, who in enumerate(('lady', 'gentleman', 'grandma')):
-    bname = puppet(who, dby['D08p_' + who], TRV[who], 'depart', 'D08p_', {'board': k})
+    bname = puppet(who, dby['D08p_' + who], TRV[who], 'depart', 'D08p_')
     dskip.add('D08p_' + who)
     sh = dict(dby['D08p_%s_shadow' % who]); sh['img'] = art_of(sh); sh['parent'] = bname; sh['set'] = 'depart'
     scene.append(sh); dskip.add(sh['name'])

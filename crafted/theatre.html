@@ -24,12 +24,38 @@
   #title.gone { transform: translate(-50%, -160%) rotate(4deg); opacity: 0; pointer-events: none; }
   #caption { left: 50%; bottom: max(80px, calc(env(safe-area-inset-bottom) + 72px)); transform: translate(-50%, 10px) rotate(.8deg); opacity: 0; transition: opacity .6s, transform .6s; pointer-events: none; font-style: italic; }
   #caption.show { opacity: 1; transform: translate(-50%, 0) rotate(.8deg); }
+  /* no controls on the stage: one brass rivet in the corner (press and hold: a toddler's tap won't
+     open it), and behind it a card like the ticket with the grown-up settings */
+  #grownup { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 5; width: 44px; height: 44px;
+             border: 0; padding: 0; border-radius: 50%; background: transparent; cursor: pointer; opacity: .42; transition: opacity .3s; -webkit-touch-callout: none; }
+  #grownup:hover, #grownup:focus-visible, #grownup.holding { opacity: .95; }
+  #grownup:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  #grownup .rivet { position: absolute; inset: 9px; border-radius: 50%;
+             background: radial-gradient(circle at 35% 30%, #ffe7a6 0 12%, #d9a845 35%, #9a6a22 75%, #6b4512 100%);
+             box-shadow: 0 1px 2px rgba(0,0,0,.6), inset 0 -1px 2px rgba(0,0,0,.35); }
+  #grownup .ring { position: absolute; inset: 3px; border-radius: 50%; opacity: 0;
+             background: conic-gradient(var(--amber) calc(var(--hold, 0) * 360deg), transparent 0);
+             -webkit-mask: radial-gradient(circle, transparent 15px, #000 16px); mask: radial-gradient(circle, transparent 15px, #000 16px); }
+  #grownup.holding .ring { opacity: 1; }
+  #menu { position: fixed; top: max(62px, calc(env(safe-area-inset-top) + 56px)); right: max(12px, env(safe-area-inset-right)); z-index: 6; width: min(300px, calc(100vw - 24px));
+          background: #efe3c8; color: var(--ink); border-radius: 4px; padding: 16px 18px 14px; transform: rotate(.8deg);
+          box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 14px 30px rgba(0,0,0,.45); outline: 2px dashed rgba(150,38,36,.55); outline-offset: -8px; }
+  #menu[hidden] { display: none; }
+  #menu h3 { margin: 0 0 8px; font-weight: normal; font-variant: small-caps; letter-spacing: .08em; color: var(--red); font-size: 18px; }
+  #menu .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+  #menu .row > span { width: 64px; font-size: 13px; font-style: italic; opacity: .75; }
+  #menu button { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px dashed var(--twine);
+                 min-height: 40px; padding: 0 8px; cursor: pointer; }
+  #menu button[aria-pressed="true"] { color: var(--red); border-bottom: 2px solid var(--red); }
+  #menu button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  #menu .keys { margin: 10px 0 0; font-size: 12px; font-style: italic; opacity: .6; }
+  #menu #m-close { position: absolute; top: 6px; right: 8px; border: 0; font-size: 18px; min-height: 36px; min-width: 36px; }
   #buttons { position: fixed; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; z-index: 4; max-width: calc(100vw - 28px); }
   #buttons button { font: inherit; font-size: 14px; color: var(--ink); background: var(--paper); border: 0; border-radius: 3px; min-height: 44px; padding: 0 14px 0 24px; cursor: pointer;
            box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.3); background-image: radial-gradient(circle at 11px 50%, var(--night) 0 3px, transparent 3.5px); }
   #buttons button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
   #keys { position: fixed; left: 18px; top: 14px; font-size: 12px; color: var(--frost); opacity: .55; z-index: 3; }
-  body.nohud .tag, body.nohud #buttons, body.nohud #keys, body.nohud #ticket { display: none; }
+  body.nohud .tag, body.nohud #grownup, body.nohud #menu, body.nohud #ticket { display: none; }
   /* the stage lighting's other half: the frame's edges fall away into the dark, the lit middle holds */
   #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1;
               background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 55%, rgba(5,7,15,.32) 82%, rgba(5,7,15,.6) 100%); }
@@ -82,14 +108,16 @@
 <div id="ticket" role="button" aria-label="Punch the ticket to start the show"><canvas></canvas></div>
 <div id="caption" class="tag" role="status" aria-live="polite"></div>
 <div id="goodnight" class="tag" role="status" aria-live="polite"><h2>Goodnight</h2><p>the next train leaves tomorrow</p><button id="b-again" type="button">Ride again</button></div>
-<div id="buttons">
-  <button id="b-board" type="button">Punch the ticket</button>
-  <button id="b-ride" type="button">Ride: bedtime</button>
-  <button id="b-whistle" type="button">Whistle</button>
-  <button id="b-cam" type="button">Camera</button>
-  <button id="b-music" type="button">Music</button>
+<button id="grownup" type="button" aria-label="Grown-up settings (press and hold)" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><i class="ring"></i><i class="rivet"></i></button>
+<div id="menu" role="dialog" aria-label="Grown-up settings" hidden>
+  <h3>The timetable</h3>
+  <div class="row"><span>The ride</span><button type="button" data-ride="bedtime">Bedtime</button><button type="button" data-ride="long">The long way</button></div>
+  <div class="row"><span>Music</span><button type="button" data-music="1">On</button><button type="button" data-music="0">Off</button></div>
+  <div class="row"><span>Camera</span><button type="button" data-view="stage">The stage</button><button type="button" data-view="close">Close up</button></div>
+  <div class="row"><span>Whistle</span><button type="button" id="b-whistle">Toot</button></div>
+  <p class="keys">Keys: Space punches the ticket, W whistles, C camera, M music.</p>
+  <button type="button" id="m-close" aria-label="Close">&times;</button>
 </div>
-<div id="keys">Space: punch the ticket &middot; tap anything &middot; W: whistle &middot; C: camera &middot; M: music</div>
 <!--ART-->
 <script>/*APP*/</script>
 <!--ART_LATE-->

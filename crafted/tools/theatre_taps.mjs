@@ -51,7 +51,7 @@ for (const [where, name, want, pic] of T) {
     else if (String(where).startsWith('cocoa:')) N.cocoaAt(Number(where.slice(6)));
     else if (String(where).startsWith('fly:')) N.flyAt(Number(where.slice(4)));
     else ride.jump(where);
-    const ticks = where === 'arrived' ? 60 : where === 'fin' ? 420 : String(where).startsWith('fin:') ? Math.round(Number(where.slice(4)) * 30) : 4;
+    const ticks = where === 'arrived' ? 165 : where === 'fin' ? 420 : String(where).startsWith('fin:') ? Math.round(Number(where.slice(4)) * 30) : 4;
     for (let i = 0; i < ticks; i++) N.tick(1 / 30);   // (fin: the camera drawn back to the tree; fin:<s>: that long after arriving)
     N.draw();
     const n = N.stage.nodes.get(name) || null;

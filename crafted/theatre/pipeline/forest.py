@@ -133,7 +133,9 @@ def gorge_and_banks(set_name, span_px):
     tiled = Image.new('RGBA', (felt.width, felt.height * 4))
     for i in range(4):
         tiled.alpha_composite(felt.transpose(Image.FLIP_TOP_BOTTOM) if i % 2 else felt, (0, i * felt.height - 2 * i))
-    F.piece(set_name + '_gorge', tiled, [926 - W / 2, 880, 926 + W / 2, 1700], -262, (0.36, 0.38, 0.6), shadow_on=False)
+    # (its lip on the ground line at its depth, where the stage floor behind it stops; in front of the
+    #  tree line, so the tree line's foot is behind the lip)
+    F.piece(set_name + '_gorge', tiled, [926 - W / 2, 858, 926 + W / 2, 1700], -226, (0.36, 0.38, 0.6), shadow_on=False)
     for sgn in (-1, 1):
         ex = 926 + sgn * span_px / 2                                  # the edge of the cut, on the frame at the rail depth
         nx = px_at(XL + (ex - 926) * 0.4677, 96)[0]                   # the same line at the near drifts' depth

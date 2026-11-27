@@ -80,10 +80,9 @@ const RIDES = { bedtime: 'Ride: bedtime', long: 'Ride: the long way' };
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; };
 ride.mode = RIDES[Q.get('ride')] ? Q.get('ride') : Q.has('r') || Q.has('at') ? 'long' : RIDES[store('npe.ride')] ? store('npe.ride') : 'bedtime';
 function setRide(m, say) {
-  ride.mode = m; $('b-ride').textContent = RIDES[m]; store('npe.ride', m);
+  ride.mode = m; store('npe.ride', m); menuState();
   if (say) caption(m === 'bedtime' ? 'The bedtime ride: about three minutes' : 'The long way: the whole line');
 }
-$('b-ride').textContent = RIDES[ride.mode];
 // the ticket: punched, the show starts (the travellers board)
 const ticket = new Ticket(data.images[data.scene.meta.ui.ticket], () => begin(), sfx, reduced);
 // whose ticket: the name the conductor punches into it (from the link's ?name=, or typed on the title;
@@ -106,6 +105,7 @@ const NPT = (window.NPT = { ready: false, frames: 0, ride, stage, camera, ticket
 // recording: advance the ride by dt and draw one frame (tools/theatre_video.mjs)
 NPT.step = (dt, act) => { if (act === 'board') ride.board(); tick(dt); renderer.render(scene, camera); return ride.state; };
 NPT.tick = (dt) => tick(dt);             // tests: advance without drawing
+NPT.scene = scene; NPT.THREE = THREE;   // (tools/theatre_sightlines.mjs draws the pieces as flat ids)
 NPT.renderer = renderer; NPT.draw = () => { renderer.info.reset(); renderer.render(scene, camera); return { calls: renderer.info.render.calls, tex: renderer.info.memory.textures }; };
 
 let loaded = false, artReady = false;
@@ -135,26 +135,64 @@ NPT.flyAt = (T) => {
 };
 function act() { if (ride.state === 'title') tap(null, null); else if (ride.state !== 'goodnight') { sound.init(); ride.whistle(); } }
 NPT.rideAgain = () => ride.rideAgain();
-function cycleView() { view = (view + 1) % VIEWS.length; $('b-cam').textContent = 'Camera: ' + VIEWS[view]; }
+function cycleView() { view = (view + 1) % VIEWS.length; menuState(); }
+// the grown-up card: which ride, music, camera (the rivet in the corner: press and hold to open it)
+function menuState() {
+  const m = $('menu');
+  if (!m) return;
+  for (const b of m.querySelectorAll('[data-ride]')) b.setAttribute('aria-pressed', String(b.dataset.ride === ride.mode));
+  for (const b of m.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === VIEWS[view]));
+  for (const b of m.querySelectorAll('[data-music]')) b.setAttribute('aria-pressed', String((b.dataset.music === '1') === sound.musicOn));
+}
+function openMenu(open) {
+  $('menu').hidden = !open; $('grownup').setAttribute('aria-expanded', String(open));
+  if (open) { menuState(); $('menu').querySelector('button').focus(); }
+}
+NPT.menu = openMenu;
 window.addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;           // (typing a name)
+  if (e.target && e.target.closest && e.target.closest('#menu, #grownup') && e.code !== 'Escape') return;   // (the card's own buttons)
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(); }
   else if (e.code === 'KeyW') { sound.init(); ride.whistle(); }
   else if (e.code === 'KeyC') cycleView();
-  else if (e.code === 'KeyM') { sound.init(); sound.toggleMusic(); }
+  else if (e.code === 'KeyM') { sound.init(); sound.toggleMusic(); menuState(); }
+  else if (e.code === 'Escape') openMenu(false);
 });
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest && e.target.closest('#buttons, #goodnight, #whose')) return;
+  if (e.target.closest && e.target.closest('#grownup, #menu, #goodnight, #whose')) return;
+  if (!$('menu').hidden) { openMenu(false); return; }            // (a tap off the card puts it away)
   if (e.isPrimary === false && e.pointerType === 'mouse') return;
   tap(e.clientX, e.clientY);
 });
-$('b-board').addEventListener('click', (e) => { e.stopPropagation(); act(); });
 $('b-again').addEventListener('click', (e) => { e.stopPropagation(); sound.init(); ride.rideAgain(); });
 document.getElementById('goodnight').addEventListener('pointerdown', (e) => e.stopPropagation());   // (its button isn't a tap on the stage)
-$('b-ride').addEventListener('click', (e) => { e.stopPropagation(); setRide(ride.mode === 'bedtime' ? 'long' : 'bedtime', true); });
-$('b-whistle').addEventListener('click', (e) => { e.stopPropagation(); sound.init(); ride.whistle(); });
-$('b-cam').addEventListener('click', (e) => { e.stopPropagation(); cycleView(); });
-$('b-music').addEventListener('click', (e) => { e.stopPropagation(); sound.init(); sound.toggleMusic(); });
+$('menu').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.ride && b.dataset.ride !== ride.mode) setRide(b.dataset.ride, true);
+  else if (b.dataset.view) { view = VIEWS.indexOf(b.dataset.view); menuState(); }
+  else if (b.dataset.music) { sound.init(); if ((b.dataset.music === '1') !== sound.musicOn) sound.toggleMusic(); menuState(); }
+  else if (b.id === 'b-whistle') { sound.init(); ride.whistle(); }
+  else if (b.id === 'm-close') openMenu(false);
+});
+// press and hold the rivet (0.7 s, a ring fills); a keyboard opens it at once
+{
+  const g = $('grownup');
+  let t0 = null, raf = 0;
+  const stop = () => { t0 = null; cancelAnimationFrame(raf); g.classList.remove('holding'); g.style.setProperty('--hold', 0); };
+  const step = () => {
+    if (t0 == null) return;
+    const k = Math.min(1, (performance.now() - t0) / 700);
+    g.style.setProperty('--hold', k);
+    if (k >= 1) { stop(); openMenu(true); return; }
+    raf = requestAnimationFrame(step);
+  };
+  g.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (!$('menu').hidden) { openMenu(false); return; } t0 = performance.now(); g.classList.add('holding'); raf = requestAnimationFrame(step); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) g.addEventListener(ev, stop);
+  g.addEventListener('contextmenu', (e) => e.preventDefault());
+  g.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); openMenu($('menu').hidden); } });
+}
 
 // the camera: the hero view, carried along the line with the train (a little ahead of it when it runs);
 // it breathes a little so the planes slide past each other; narrow screens turn toward what matters;
@@ -232,10 +270,7 @@ async function keepAwake() {
 }
 document.addEventListener('visibilitychange', () => { if (started && ride.state !== 'goodnight' && document.visibilityState === 'visible') keepAwake(); });
 // the big button is there while there is a train to board
-function label() {                       // 'All aboard' only while there is a train to board
-  const b = $('b-board'), show = ride.state === 'title';
-  if ((b.style.display !== 'none') !== show) b.style.display = show ? '' : 'none';
-}
+function label() {}                     // (no on-stage buttons: the ticket is the way in)
 
 (async () => {
   $('title').querySelector('p').textContent = 'setting the stage\u2026';
@@ -259,7 +294,7 @@ function label() {                       // 'All aboard' only while there is a t
   if (Q.get('fly') != null) NPT.flyAt(Number(Q.get('fly')));          // pictures: a moment of Santa's flight
   const t0 = Number(Q.get('t') || 0);
   for (let s = 0; s < t0; s += 1 / 30) tick(1 / 30);   // pictures: run the ride (and the camera) to time t
-  $('b-cam').textContent = 'Camera: ' + VIEWS[view];
+  menuState();
   loaded = true;
   $('title').querySelector('p').textContent = 'tap to punch your ticket';
   requestAnimationFrame(frame);

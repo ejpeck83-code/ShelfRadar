@@ -11,6 +11,7 @@ import { lin } from './stage.js';
 import { RideSim, CARIBOU_R, CELEBRATE_AT, COCOA_R, FLYBY_LEN } from './rideSim.js';
 import { Cocoa } from './cocoa.js';
 import { Finale } from './finale.js';
+import { Floor } from './floor.js';
 import { R, railTop, skidAt, actAt } from '../world/route.js';
 
 export const K = 8;                       // world units per route cm
@@ -158,6 +159,9 @@ export class Ride {
     // and go out along the line, and how far up they wait (clear of the top of the frame)
     this.flown = [];
     this.sky = st.rows.find((row) => row.L.row && row.L.row.flyby) || null;   // Santa's sleigh, far off (skyRide)
+    // the stage floor behind the line, but where the ground is cut away: the creeks' gorges (route.js
+    // CREEKS, the corkscrew over the second), the drop off the crest down to the lake, the lake
+    this.floor = new Floor(this, st, [[805, 955, -230], [1150, 1350, -230], [R.EDGE - 10, R.ICE_END + 30]]);
     for (const row of st.rows) {
       const F = row.L.row && row.L.row.fly;
       if (!F || row.child) continue;
@@ -456,6 +460,7 @@ export class Ride {
     this.gesture = ease(this.gesture, arrived || this.near > 0.7 ? 1 : 0, Math.min(1, dt * 1.6));
     this.wave = ease(this.wave, arrived && sim.t > 4 ? 1 : 0, Math.min(1, dt * 2));
     this.boarding(sim.state === 'wait' ? sim.t : sim.state === 'title' ? -1 : 99);
+    this.alighting(arrived ? (sim.state === 'arrived' ? sim.t : 99) : -1, t);
     this.crossing(sim.crossed ? 99 : sim.waitT, t);
     const celebrating = (sim.state === 'arrived' && sim.t > CELEBRATE_AT) || sim.state === 'fade';
     this.cele = ease(this.cele, night ? 0.3 : celebrating ? 1 : 0, Math.min(1, dt * (night ? 0.4 : 1.5)));   // (goodnight: the town quietens)
@@ -603,6 +608,26 @@ export class Ride {
     }
   }
 
+  // at the North Pole: the conductor steps down from the coach first, then the two children (with the
+  // cocoa they had on the train); before the train is in, the platform is empty
+  alighting(ta, t) {
+    const st = this.st;
+    if (!this.alight) {
+      const order = ['conductor', 'child_red', 'child_green'];
+      this.alight = this.bodies.filter((n) => n.L.set === 'arrive' && order.includes(n.L.body)).sort((a, b) => order.indexOf(a.L.body) - order.indexOf(b.L.body));
+    }
+    this.alight.forEach((n, k) => {
+      if (ta < 0) { n.group.visible = false; n.walk = 0; return; }
+      const t0 = 0.5 + k * 0.6, u = clamp((ta - t0) / 2.4, 0, 1), w = st.wpp(n.L.z);
+      const door = st.world(DOOR_PX, 540, n.L.z)[0];
+      const e = u * u * (3 - 2 * u);
+      n.group.visible = ta >= t0;
+      n.walk = u;
+      n.group.position.x = door + (n.base.x - door) * e;
+      if (u > 0 && u < 1) n.group.position.y = n.base.y + Math.abs(Math.sin(u * Math.PI * 8)) * 9 * w;
+    });
+  }
+
   // place every moving piece for the current distance and time
   apply(t) {
     const phi = -this.dist / this.DR;                  // the drivers' turn
@@ -632,7 +657,7 @@ export class Ride {
       } else {                                         // the travellers: wave goodbye with the raised hand
         const ph = { lady: 0, gentleman: 2.1, grandma: 4.2 }[A.who] || 0;
         const walking = (trav(A.who) || {}).walk || 0;
-        const ex = this.sim.state === 'wait' ? 1 : 0.35;
+        const ex = this.sim.state === 'wait' || (this.sim.state === 'run' && this.sim.r < 420) ? 1 : 0.35;
         a = A.side === 'L' ? R0 + ex * (7 + 11 * Math.sin(t * (4 + ex * 3) + ph)) : R0 + (walking > 0 && walking < 1 ? 14 * Math.sin(t * 9 + ph) : 2 * Math.sin(t * 1.3 + ph));
       }
       n.group.rotation.z = (a * Math.PI) / 180;
@@ -769,6 +794,7 @@ export class Ride {
   // the camera is at (cx, cy) from the hero view: the rows follow, far sets are put away
   stageFor(cx, cy, cz = 0) {
     this.st.placeRows(cx, cy, cz);
+    this.floor.update(cx);
     // textures: keep the stretch of line round the camera on the GPU, free the rest (checked a few
     // times a second; sets and rows come into range well before they come into view)
     if (this.hooks.renderer && (this.nextRes == null || this.t >= this.nextRes)) {
@@ -793,11 +819,12 @@ export class Ride {
     this.skyRide();
   }
 
-  // the surprise on the tundra: while the train crawls, Santa's sleigh crosses under the northern
-  // lights, in front of the far mountains. It rises from behind the trees on the left, glides slowly
-  // over the middle of the screen (over the train), and dashes off up to the right; bells all the way, a glitter
-  // trail off the runners, and the train whistles hello. (The card follows the camera like the aurora,
-  // so its path is on the frame: frame px from its place at (960, 300).)
+  // the surprise on the tundra: while the train crawls, an elf takes Santa's sleigh out for a test
+  // flight under the northern lights, in front of the far mountains. It rises from behind the trees on
+  // the left, wobbling (a learner), glides over the train, loops the loop right in the middle, and
+  // dashes off up to the right; bells all the way, a glitter trail off the runners, the train whistles.
+  // (The card follows the camera like the aurora, so its path is on the frame: frame px from its place
+  // at (960, 300).)
   skyRide() {
     const row = this.sky;
     if (!row) return;
@@ -809,12 +836,16 @@ export class Ride {
     const at = (v) => { const k = ease(v); return [-700 + 3320 * k, 540 - 360 * k - 40 * Math.sin(Math.PI * k)]; };
     const u = T / FLYBY_LEN, [fx, fy] = at(u), [gx, gy] = at(Math.min(1, u + 0.01));
     const w = this.st.wpp(row.L.z), t = this.t;
-    c.grp.position.x += (fx - 960) * w;
-    c.grp.position.y -= (fy - 300 + 7 * Math.sin(t * 5)) * w;
-    c.grp.rotation.z = 0.8 * Math.atan2(-(gy - fy), gx - fx) + 0.03 * Math.sin(t * 3);
+    const L0 = 0.44, L1 = 0.62, lp = clamp((u - L0) / (L1 - L0), 0, 1), th = 2 * Math.PI * (lp * lp * (3 - 2 * lp)), RL = 130;   // the loop
+    const lx = lp > 0 && lp < 1 ? Math.sin(th) * RL : 0, ly = lp > 0 && lp < 1 ? (1 - Math.cos(th)) * RL : 0;
+    c.grp.position.x += (fx - 960 + lx) * w;
+    c.grp.position.y -= (fy - 300 - ly + 7 * Math.sin(t * 5) + 5 * Math.sin(t * 13)) * w;
+    c.grp.rotation.z = 0.8 * Math.atan2(-(gy - fy), gx - fx) + 0.06 * Math.sin(t * 4.3) + 0.04 * Math.sin(t * 9.1) + th;   // (wobbling)
     const L = this.skyLast ?? 0, passed = (m) => L < m && T >= m, S = this.hooks.sfx;
     if (S && T > 1 && T < FLYBY_LEN - 1 && (this.skyJ = (this.skyJ ?? 0) - (T - L)) <= 0) { this.skyJ = 0.9; S.play('jingle'); }
-    if (passed(2.2) && this.hooks.caption) this.hooks.caption('Look! Santa!');
+    if (passed(2.2) && this.hooks.caption) this.hooks.caption('An elf on a test flight!');
+    if (passed(FLYBY_LEN * L0 + 0.3) && S) S.play('boing');
+    if (passed(FLYBY_LEN * L1) && this.hooks.caption) this.hooks.caption('Loop-the-loop!');
     if (passed(4.0) || passed(4.65)) this.snd.whistle(false);      // the train says hello
     if (this.hooks.sparkle && (this.skyTrail = (this.skyTrail ?? 0) - (T - L)) <= 0) {
       this.skyTrail = 0.08;

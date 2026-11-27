@@ -54,9 +54,11 @@ def felt(w, h, tint=None):
 rng_ = cut('range')
 C.piece('C40_range', rng_, [-300, ground(-470) + 10 - 2400 * rng_.height / rng_.width, 2100, ground(-470) + 10], -470, FAR_T, shadow_gap=30,
         row={'id': 'C40_range', 'fy': 0.92, 'mirror': True, 'trim': [0.03, 0.03], 'whole': True, 'from': ['CLIMB', -300], 'to': ['EDGE', 200]})
-for name, piece, cx, h, k in (('C41_peak_a', 'peak_0', 500, 700, 1.9), ('C41_peak_b', 'peak_2', 1500, 600, 2.7)):
+# (the cardboard peaks were cut with straight sides at the bottom; they stand sunk into the stage floor
+#  by that much, a little taller, so only their slopes show)
+for name, piece, cx, h, k, sink in (('C41_peak_a', 'peak_0', 500, 880, 1.9, 190), ('C41_peak_b', 'peak_2', 1500, 680, 2.7, 80)):
     img = cut(piece)
-    C.piece(name, img, at_h(img, cx, ground(-330) + 12, h), -330, PEAK_T, shadow_gap=26,
+    C.piece(name, img, at_h(img, cx, ground(-330) + 12 + sink, h), -330, PEAK_T, shadow_gap=26,
             row=dict(CLIMBING, id=name, fy=0.97, whole=True, overlap=-k))
 
 

@@ -26,6 +26,11 @@ like `.../?name=Nolan` hands a friend's toddler a ticket with their own name on 
   finishes it), a ding, the ticket flies off, the travellers board, the bell rings, the whistle blows,
   the train leaves. Every train has its ticket: it comes up again at the town after the curtain (and if
   nobody punches it, the conductor does, so the show runs on by itself).
+- Who's on the train: only children (and the conductor). At the town the grown-ups see them off and
+  wave from the platform as the train pulls out; at the North Pole the platform is empty until the
+  train is in, then the conductor steps down from the coach, then the children, cocoa in hand.
+- Controls: nothing on the stage but the ticket. A brass rivet in the top corner opens the grown-up
+  card (press and hold, so a toddler's tap doesn't): the ride, music, camera, whistle.
 - Tap anything: once the show is on, whatever a tap lands on answers. The people hop and wave (the
   elves and children giggle, the conductor rings his bell), the animals call (the owl hoots, the seals
   bark, the bear grumbles, the deer and caribou snort, the fox yips, the rabbit and squirrel squeak),
@@ -40,10 +45,10 @@ like `.../?name=Nolan` hands a friend's toddler a ticket with their own name on 
   curtain) to the tunnel; a page turn to the summit, over the edge, down into the gorge and across
   the cracking lake, back on the rails as the northern lights come down over the camp; a page turn to
   the North Pole town, the workshop, the station and the celebration.
-- Santa flies over (both rides): coming off the lake under the northern lights, the train eases right
-  down, and Santa's sleigh rises from behind the trees on the left, team and all, and glides across the
-  sky over the train, bells going, glitter trailing ("Look! Santa!"); the train whistles hello and he's
-  off up to the right. Tap him on the way past.
+- The test flight (both rides): coming off the lake under the northern lights, the train eases right
+  down, and an elf takes Santa's sleigh out for a spin: it rises from behind the trees, wobbling, glides
+  over the train, loops the loop ("Loop-the-loop!"), and dashes off; bells, a glitter trail, the train
+  whistles. When the train gets in, the sleigh is parked under the giant tree for Santa. Tap it.
 - Hot cocoa (both rides): in the forest the train slows right down, the camera comes in close on the
   coach, and its side folds down like a pop-up book. Inside, the travellers sit on their bench under
   the lamps holding empty cups; the conductor walks along the aisle with the pot, stops at each of them
@@ -148,6 +153,17 @@ like `.../?name=Nolan` hands a friend's toddler a ticket with their own name on 
   `ride.js` `skyRide`): the card follows the camera like the aurora, in front of the far mountains, so
   its path is drawn on the frame; `RideSim.flyT` is its clock and slows the train, and `?fly=<seconds>`
   takes a picture of any moment of it.
+- `src/theatre/floor.js`: the stage floor. Felt snow at rail height behind the line, from just behind
+  the track to the far drifts, following the line's rise the way the rows do. It's drawn first and
+  writes depth, so whatever a piece has below its own ground line (a trunk cut square, a flat's bottom
+  edge) is hidden by the floor in front of it from any camera position, and a gap between two flats
+  shows snow. A felt skirt under the track does the same for the ground in front. Both stop where the
+  ground does (the creeks keep the floor behind the gorge's far wall; the drop and the lake have none).
+- `tools/theatre_sightlines.mjs`: the sight-line check. It rides the whole show and, every few seconds,
+  draws every piece as a flat id (and again as its uv) with the real camera, then finds each place a
+  piece's own lowest edge sits over the bare backdrop, floats over the floor, or sits over another
+  piece's below-ground base; and square-cut ends with something far behind them. It writes the hits by
+  piece and time, and pictures of the worst moments (`shots/sightlines/`).
 - `src/theatre/main.js`: the page: the camera (the hero view carried along with the train, a little
   ahead of it when it runs; it breathes so the planes slide past each other; narrow screens turn
   toward what matters), controls, sound (the game's `Sound`), captions, the curtain.
@@ -193,6 +209,8 @@ like `.../?name=Nolan` hands a friend's toddler a ticket with their own name on 
   long way has them). Santa's flyover happens on both. `CUTS` in `src/theatre/ride.js` says where it turns the page. With the cocoa it
   is about three minutes twenty from boarding to the curtain.
 - No song for the hot cocoa yet (an original one is planned).
+- The cocoa scene still has the grown-up travellers and the conductor pouring: it waits for the seated
+  children and the penguin waiters (`docs/ART_NEEDED.md`).
 - The elves don't throw the toys: the toys hop into the sack by themselves (a little magic; an elf's
   throwing arm would need its own art).
 
