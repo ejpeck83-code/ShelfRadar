@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>North Pole Express</title>
+<style>
+  /* one night-time look on purpose: a dark studio around a lit diorama; paper tags for the HUD */
+  :root { --night: #0e1729; --black: #05070c; --paper: #efe6d2; --ink: #2b241f; --red: #a94743; --twine: #9c7f55; --amber: #f4bc65; --frost: #c9d3e0; --letter: 0vh; color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: var(--night); overflow: hidden; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); -webkit-user-select: none; user-select: none; }
+  #stage { position: fixed; inset: 0; touch-action: manipulation; }
+  #stage canvas { display: block; }
+  .bar { position: fixed; left: 0; right: 0; height: var(--letter); background: var(--black); pointer-events: none; z-index: 2; }
+  .bar.top { top: 0; } .bar.bottom { bottom: 0; }
+  #fade { position: fixed; inset: 0; background: var(--black); opacity: 0; pointer-events: none; z-index: 5; }
+  /* paper tags: cardstock with a punched hole, hung on twine */
+  .tag { position: fixed; background: var(--paper); border-radius: 3px; padding: 8px 14px 9px 26px;
+         box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 8px 20px rgba(0,0,0,.35); font-size: 15px; letter-spacing: .02em; z-index: 4;
+         background-image: radial-gradient(circle at 12px 50%, var(--night) 0 3px, transparent 3.5px), linear-gradient(180deg, rgba(255,255,255,.25), rgba(0,0,0,.04)); }
+  #title { top: 0; left: 50%; transform: translate(-50%, 0) rotate(-1.2deg); padding: 14px 26px 14px 40px; text-align: center;
+           transition: transform 1s cubic-bezier(.5,-0.3,.7,1), opacity 1s; z-index: 4; margin-top: max(18px, env(safe-area-inset-top));
+           background-image: radial-gradient(circle at 18px 50%, var(--night) 0 4px, transparent 4.5px), linear-gradient(180deg, rgba(255,255,255,.25), rgba(0,0,0,.04)); }
+  #title::before { content: ''; position: absolute; left: 18px; bottom: 50%; width: 2px; height: 60px; background: var(--twine); transform-origin: bottom; transform: rotate(8deg); }
+  #title h1 { margin: 0; font-size: clamp(20px, 3.4vw, 34px); font-weight: normal; font-variant: small-caps; letter-spacing: .06em; color: var(--red); }
+  #title p { margin: 4px 0 0; font-size: 14px; font-style: italic; opacity: .8; }
+  #title.gone { transform: translate(-50%, -160%) rotate(4deg); opacity: 0; pointer-events: none; }
+  #caption { left: 50%; bottom: calc(var(--letter) + max(22px, env(safe-area-inset-bottom))); transform: translate(-50%, 10px) rotate(.8deg); opacity: 0; transition: opacity .6s, transform .6s; pointer-events: none; font-style: italic; }
+  #caption.show { opacity: 1; transform: translate(-50%, 0) rotate(.8deg); }
+  #tag { left: 18px; bottom: calc(var(--letter) + 18px); opacity: 0; transition: opacity .4s; text-transform: capitalize; pointer-events: none; }
+  #tag.show { opacity: 1; }
+  #buttons { position: fixed; right: 14px; bottom: calc(var(--letter) + max(14px, env(safe-area-inset-bottom))); display: flex; gap: 10px; z-index: 4; }
+  #buttons button, #btn-board { font: inherit; font-size: 14px; color: var(--ink); background: var(--paper); border: 0; border-radius: 3px; min-height: 44px; padding: 0 14px 0 24px; cursor: pointer;
+           box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.3); background-image: radial-gradient(circle at 11px 50%, var(--night) 0 3px, transparent 3.5px); }
+  #buttons button:focus-visible, #btn-board:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  #btn-board { margin-top: 10px; }
+  #keys { position: fixed; left: 18px; top: 14px; font-size: 12px; color: var(--frost); opacity: .55; z-index: 3; }
+  body.nohud .tag, body.nohud #buttons, body.nohud #keys, body.nohud #title { display: none; }
+  @media (max-width: 520px) { #keys { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tag, #title { transition: none; } }
+</style>
+</head>
+<body>
+<div id="stage" aria-label="North Pole Express, a miniature train diorama"></div>
+<div class="bar top"></div><div class="bar bottom"></div>
+<div id="title" class="tag" role="dialog" aria-label="Title">
+  <h1>North Pole Express</h1>
+  <p>Press Space or tap to board</p>
+  <button id="btn-board" type="button">All aboard</button>
+</div>
+<div id="caption" class="tag" aria-live="polite"></div>
+<div id="tag" class="tag"></div>
+<div id="buttons"><button id="btn-cam" type="button">Camera</button><button id="btn-whistle" type="button">Whistle</button></div>
+<div id="keys">C camera · W whistle · M music</div>
+<div id="fade"></div>
+<script>/*APP*/</script>
+</body>
+</html>

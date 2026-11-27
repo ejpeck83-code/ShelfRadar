@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>North Pole Express</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<style>
+  /* a dark theatre around a lit papercraft stage; paper tags for the controls */
+  :root { --night: #0b1222; --paper: #efe6d2; --ink: #2b241f; --red: #a94743; --twine: #9c7f55; --amber: #f4bc65; --frost: #c9d3e0; color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #05070f; overflow: hidden; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); -webkit-user-select: none; user-select: none; }
+  #stage { position: fixed; inset: 0; touch-action: manipulation; }
+  #stage canvas { display: block; }
+  .tag { position: fixed; background: var(--paper); border-radius: 3px; padding: 8px 14px 9px 26px; z-index: 4; font-size: 15px;
+         box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 8px 20px rgba(0,0,0,.35);
+         background-image: radial-gradient(circle at 12px 50%, var(--night) 0 3px, transparent 3.5px), linear-gradient(180deg, rgba(255,255,255,.25), rgba(0,0,0,.04)); }
+  #title { top: 0; left: 50%; transform: translate(-50%, 0) rotate(-1.2deg); padding: 14px 26px 14px 40px; text-align: center; margin-top: max(18px, env(safe-area-inset-top));
+           transition: transform 1s cubic-bezier(.5,-0.3,.7,1), opacity 1s;
+           background-image: radial-gradient(circle at 18px 50%, var(--night) 0 4px, transparent 4.5px), linear-gradient(180deg, rgba(255,255,255,.25), rgba(0,0,0,.04)); }
+  #title::before { content: ''; position: absolute; left: 18px; bottom: 50%; width: 2px; height: 60px; background: var(--twine); transform-origin: bottom; transform: rotate(8deg); }
+  #title h1 { margin: 0; font-size: clamp(20px, 3.4vw, 34px); font-weight: normal; font-variant: small-caps; letter-spacing: .06em; color: var(--red); }
+  #title p { margin: 4px 0 0; font-size: 14px; font-style: italic; opacity: .8; }
+  #title.gone { transform: translate(-50%, -160%) rotate(4deg); opacity: 0; pointer-events: none; }
+  #caption { left: 50%; bottom: max(80px, calc(env(safe-area-inset-bottom) + 72px)); transform: translate(-50%, 10px) rotate(.8deg); opacity: 0; transition: opacity .6s, transform .6s; pointer-events: none; font-style: italic; }
+  #caption.show { opacity: 1; transform: translate(-50%, 0) rotate(.8deg); }
+  #buttons { position: fixed; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; z-index: 4; max-width: calc(100vw - 28px); }
+  #buttons button { font: inherit; font-size: 14px; color: var(--ink); background: var(--paper); border: 0; border-radius: 3px; min-height: 44px; padding: 0 14px 0 24px; cursor: pointer;
+           box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.3); background-image: radial-gradient(circle at 11px 50%, var(--night) 0 3px, transparent 3.5px); }
+  #buttons button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  #keys { position: fixed; left: 18px; top: 14px; font-size: 12px; color: var(--frost); opacity: .55; z-index: 3; }
+  body.nohud .tag, body.nohud #buttons, body.nohud #keys, body.nohud #ticket { display: none; }
+  #curtain { position: fixed; inset: 0; background: #05070f; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; z-index: 2; }
+  #curtain.down { opacity: 1; }
+  #curtain.quick { transition: opacity .35s ease; }
+  /* the ticket: comes up from below, bobs, a star is punched out of it, it flies off */
+  #ticket { position: fixed; left: 50%; top: 52%; width: min(92vw, 580px, calc(50vh * 2.17)); aspect-ratio: 1000 / 460; z-index: 5; cursor: pointer;
+            transform: translate(-50%, 120vh) rotate(8deg); transition: transform .9s cubic-bezier(.2,.9,.3,1.15); filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); touch-action: manipulation; }
+  #ticket canvas { display: block; width: 100%; height: 100%; }
+  #ticket.up { transform: translate(-50%, -50%) rotate(-3deg); }
+  #ticket.up canvas { animation: bob 3.2s ease-in-out infinite; }
+  #ticket.jolt canvas { animation: jolt .28s ease-out; }
+  #ticket.away { transform: translate(40vw, -130vh) rotate(-28deg); transition: transform .75s cubic-bezier(.6,0,.9,.4); }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(1.2deg); } }
+  @keyframes jolt { 0% { transform: scale(1); } 35% { transform: scale(.94) rotate(-1.5deg); } 100% { transform: scale(1); } }
+  .chip { position: fixed; z-index: 6; pointer-events: none; transition: transform 1.3s cubic-bezier(.5,0,1,1), opacity 1.3s ease-in; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+  @media (max-width: 720px) { #keys { display: none; } }
+  @media (orientation: portrait) { #ticket { top: 36%; } }   /* up in the sky, clear of the travellers */
+  @media (orientation: landscape) and (max-height: 500px) { #ticket { top: 58%; width: min(92vw, 580px, calc(46vh * 2.17)); } #keys { display: none; } }   /* a phone on its side: under the title */
+  @media (prefers-reduced-motion: reduce) { .tag, #title, #curtain { transition: none; } #ticket.up canvas { animation: none; } }
+</style>
+</head>
+<body>
+<div id="stage" aria-label="A papercraft theatre: a steam train's night ride from a snowy town to the North Pole. Tap anything on the stage."></div>
+<div id="curtain"></div>
+<div id="title" class="tag"><h1>North Pole Express</h1><p>a papercraft theatre</p></div>
+<div id="ticket" role="button" aria-label="Punch the ticket to start the show"><canvas></canvas></div>
+<div id="caption" class="tag" role="status" aria-live="polite"></div>
+<div id="buttons">
+  <button id="b-board" type="button">Punch the ticket</button>
+  <button id="b-ride" type="button">Ride: bedtime</button>
+  <button id="b-whistle" type="button">Whistle</button>
+  <button id="b-cam" type="button">Camera</button>
+  <button id="b-music" type="button">Music</button>
+</div>
+<div id="keys">Space: punch the ticket &middot; tap anything &middot; W: whistle &middot; C: camera &middot; M: music</div>
+<!--ART-->
+<script>/*APP*/</script>
+</body>
+</html>

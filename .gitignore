@@ -1,0 +1,46 @@
+# build output
+build/
+*.elf
+*.bin
+*.map
+
+# screen captures (make GIFs from them with tools/frames.py; the GIFs go in media/)
+*.cap
+capture*/
+
+# editor / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
+
+# PC preview build
+tools/preview/preview
+tools/preview/protos.h
+*.wav
+
+# ---- the crafted build (crafted/) ----
+node_modules/
+__pycache__/
+# built output: only the one-file theatre is kept (npm run build / node tools/build_theatre.mjs makes the rest)
+crafted/dist/*
+!crafted/dist/theatre_single.html
+# review pictures: only the contact sheets are kept
+crafted/shots/*
+!crafted/shots/theatre/
+crafted/shots/theatre/*
+!crafted/shots/theatre/*_sheet.jpg
+!crafted/shots/theatre/phone_title.png
+!crafted/shots/theatre/wide_ticket.png
+!crafted/shots/theatre/wide_punched_ticket.png
+!crafted/shots/theatre/arrived.png
+!crafted/shots/theatre/town.png
+!crafted/shots/theatre/lake.png
+!crafted/shots/theatre/pole.png
+!crafted/shots/theatre/flyin.png
+crafted/assets/renders/
+# the theatre pipeline's working folders (theatre/pipeline/cut_all.sh makes them again from raw/)
+crafted/theatre/pipeline/cut/
+crafted/theatre/pipeline/layers*/
+crafted/theatre/pipeline/parts/
+crafted/theatre/pipeline/work/
+crafted/theatre/pipeline/out/

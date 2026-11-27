@@ -1,0 +1,225 @@
+// North Pole Express: the papercraft theatre. The whole ride, from the town's station to the North Pole.
+// The show starts when the ticket is punched (a tap); then a tap on anything on the stage makes it
+// answer (src/theatre/pokes.js). The bedtime ride (about three minutes) or the long way (all of it).
+// Controls: tap / Space / Enter = punch the ticket; W = whistle; C = camera; M = music.
+// URL hooks for pictures: ?still=1 (time stops after ?t seconds), ?t=<s>, ?view=stage|close,
+// ?r=<route cm> (jump along the line), ?at=town|boarding|arrived (the stations), ?hud=0,
+// ?ride=bedtime|long (a jump along the line means the long way unless this says otherwise).
+import * as THREE from 'three';
+import { Stage, HERO_POS, HERO_AIM, FOV, CAMZ } from './stage.js';
+import { Ride } from './ride.js';
+import { Sound } from '../audio/audio.js';
+import { Sfx } from './sfx.js';
+import { Pokes } from './pokes.js';
+import { Ticket } from './ticket.js';
+import { COCOA_R } from './rideSim.js';
+
+const Q = new URLSearchParams(location.search);
+const still = Q.get('still') === '1';
+const $ = (id) => document.getElementById(id);
+if (Q.get('hud') === '0') document.body.classList.add('nohud');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: still });
+renderer.info.autoReset = false;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Number(Q.get('pr') || 2)));
+$('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#141c38');   // the night sky's navy: an edge of the stage reads as sky, not a hole
+const camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 1, 6000);
+
+const sound = new Sound();
+const sfx = new Sfx(sound);
+const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let started = false;
+let captionTimer = 0;
+function caption(text) { $('caption').textContent = text; $('caption').classList.add('show'); captionTimer = 3.2; }
+function fade(on) { $('curtain').classList.remove('quick'); $('curtain').classList.toggle('down', on); }
+let quickT = 0;
+function page(on) {                       // the bedtime ride's page turn: a quick dip of the curtain
+  const c = $('curtain'); clearTimeout(quickT);
+  c.classList.add('quick'); c.classList.toggle('down', on);
+  if (!on) quickT = setTimeout(() => c.classList.remove('quick'), 500);
+}
+
+const VIEWS = ['stage', 'close'];
+let view = Math.max(0, VIEWS.indexOf(Q.get('view') || 'stage'));
+const extra = new THREE.Vector3(), extraAim = new THREE.Vector3();
+let camInit = false;
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+const data = window.THEATRE;
+const stage = new Stage(data.scene, data.images);
+let pokes = null;
+const ride = new Ride(stage, sound, {
+  caption, fade, page, started: () => started, renderer, reducedMotion: reduced, sfx, camera,
+  sparkle: (p, n) => pokes && pokes.burst(p, n, 1e6),
+  onCut: () => pokes && pokes.clear(),
+  autoBoard: () => { if (ticket.state === 'up') ticket.punch(null); else if (ticket.state === 'away') ride.board(); },   // nobody's there: the conductor punches it
+});
+// the ride: bedtime (about three minutes) or the long way; remembered on this device
+const RIDES = { bedtime: 'Ride: bedtime', long: 'Ride: the long way' };
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; };
+ride.mode = RIDES[Q.get('ride')] ? Q.get('ride') : Q.has('r') || Q.has('at') ? 'long' : RIDES[store('npe.ride')] ? store('npe.ride') : 'bedtime';
+function setRide(m, say) {
+  ride.mode = m; $('b-ride').textContent = RIDES[m]; store('npe.ride', m);
+  if (say) caption(m === 'bedtime' ? 'The bedtime ride: about three minutes' : 'The long way: the whole line');
+}
+$('b-ride').textContent = RIDES[ride.mode];
+// the ticket: punched, the show starts (the travellers board)
+const ticket = new Ticket(data.images[data.scene.meta.ui.ticket], () => begin(), sfx, reduced);
+function begin() {
+  if (!started) { started = true; sound.duck(false); $('title').classList.add('gone'); }
+  ride.board();
+}
+const NPT = (window.NPT = { ready: false, frames: 0, ride, stage, camera, ticket, sfx });
+// recording: advance the ride by dt and draw one frame (tools/theatre_video.mjs)
+NPT.step = (dt, act) => { if (act === 'board') ride.board(); tick(dt); renderer.render(scene, camera); return ride.state; };
+NPT.tick = (dt) => tick(dt);             // tests: advance without drawing
+NPT.renderer = renderer; NPT.draw = () => { renderer.info.reset(); renderer.render(scene, camera); return { calls: renderer.info.render.calls, tex: renderer.info.memory.textures }; };
+
+let loaded = false;
+// a tap: at the town, it punches the ticket; once the show is on, whatever it lands on answers
+function tap(x, y) {
+  if (!loaded) return null;               // still cutting out the pieces: the title says so
+  sound.init();
+  keepAwake();
+  if (ride.state === 'title') { if (!ticket.punch(x, y) && ticket.state === 'away') begin(); return 'ticket'; }
+  if ($('curtain').classList.contains('down')) return null;
+  return x == null ? null : pokes.tap(x, y);
+}
+NPT.tap = tap;
+// pictures and tests: T seconds into the hot cocoa (the train where the slowing train would have got to)
+NPT.cocoaAt = (T) => {
+  const d = T < 2.31 ? 16.5 * T - 2.7 * T * T : 23.7 + 4 * (T - 2.31);
+  ride.jump(COCOA_R + d); ride.sim.cocoaT = T; ride.sim.v = T < 2.31 ? 16.5 - 5.4 * T : 4;
+};
+function act() { if (ride.state === 'title') tap(null, null); else { sound.init(); ride.whistle(); } }
+function cycleView() { view = (view + 1) % VIEWS.length; $('b-cam').textContent = 'Camera: ' + VIEWS[view]; }
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(); }
+  else if (e.code === 'KeyW') { sound.init(); ride.whistle(); }
+  else if (e.code === 'KeyC') cycleView();
+  else if (e.code === 'KeyM') { sound.init(); sound.toggleMusic(); }
+});
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest && e.target.closest('#buttons')) return;
+  if (e.isPrimary === false && e.pointerType === 'mouse') return;
+  tap(e.clientX, e.clientY);
+});
+$('b-board').addEventListener('click', (e) => { e.stopPropagation(); act(); });
+$('b-ride').addEventListener('click', (e) => { e.stopPropagation(); setRide(ride.mode === 'bedtime' ? 'long' : 'bedtime', true); });
+$('b-whistle').addEventListener('click', (e) => { e.stopPropagation(); sound.init(); ride.whistle(); });
+$('b-cam').addEventListener('click', (e) => { e.stopPropagation(); cycleView(); });
+$('b-music').addEventListener('click', (e) => { e.stopPropagation(); sound.init(); sound.toggleMusic(); });
+
+// the camera: the hero view, carried along the line with the train (a little ahead of it when it runs);
+// it breathes a little so the planes slide past each other; narrow screens turn toward what matters;
+// 'close' rides low beside the train
+function placeCamera(t, dt, v) {
+  const aspect = camera.aspect;
+  const off = new THREE.Vector3(v.x, v.y, v.z || 0);
+  const E = new THREE.Vector3(), EA = new THREE.Vector3();
+  if (VIEWS[view] === 'stage') {
+    const k = Math.max(0, Math.min(1, (16 / 9 - aspect) / (16 / 9 - 0.56)));
+    const fw = stage.world(v.focus, 540, -150)[0];
+    const half = (CAMZ + 200) * Math.tan((FOV * Math.PI) / 360) * aspect;
+    const lo = stage.world(0, 540, -200)[0] + half * 0.92, hi = stage.world(1920, 540, -200)[0] - half * 0.92;
+    let px = lo < hi ? Math.max(lo, Math.min(hi, fw)) * k : 0;
+    if (v.focusT) {                       // turn so a point beyond the authored frame (the giant tree) is centred
+      const cz = CAMZ + off.z, A = HERO_AIM.z + off.z - cz, B = v.focusT.z - cz;   // (the aim point moves back with the camera)
+      const want = ((v.focusT.x - HERO_POS.x - off.x) * A - (HERO_AIM.x - HERO_POS.x) * B) / (0.7 * B + 0.3 * A);
+      px = px + (want - px) * Math.min(1, v.focusT.k) * k;
+    }
+    const br = reduced ? 0 : 1;             // the breathing camera (off for reduced motion)
+    E.set(px * 0.3 + br * Math.sin(t * 0.13) * 16, br * Math.sin(t * 0.09) * 7, 0);
+    EA.set(px + br * Math.sin(t * 0.13) * 6, 0, 0);
+  } else {                                // 'close': low beside the train, looking along it
+    const lx = stage.world(926, 540, -110)[0];
+    E.set(lx - 130 - HERO_POS.x, 36 - HERO_POS.y, 330 - HERO_POS.z);
+    EA.set(lx + 120 - HERO_AIM.x, -55 - HERO_AIM.y, -160 - HERO_AIM.z);
+  }
+  const k = camInit ? Math.min(1, dt * 2.2) : 1;
+  camInit = true;
+  extra.lerp(E, k); extraAim.lerp(EA, k);
+  if (v.cocoa) {                          // hot cocoa: in close on the coach's inside, the whole of it across the screen
+    const c = v.cocoa, tn = Math.tan((FOV * Math.PI) / 360);
+    const fit = aspect < 1 ? 0.45 : 0.56;  // (an upright phone crops the coach's ends, not the travellers)
+    const dist = Math.min(CAMZ - c.z, Math.max((c.w * fit) / (tn * aspect), (c.h * 0.95) / tn));
+    const D = new THREE.Vector3().subVectors(HERO_AIM, HERO_POS).normalize();
+    const P = new THREE.Vector3(c.x, c.y, c.z).addScaledVector(D, -dist / -D.z);
+    const want = P.sub(HERO_POS);
+    off.lerp(want, c.k);
+    extra.multiplyScalar(1 - c.k); extraAim.multiplyScalar(1 - c.k);
+  }
+  camera.position.copy(HERO_POS).add(off).add(extra);
+  camera.lookAt(new THREE.Vector3().copy(HERO_AIM).add(off).add(extraAim));
+  camera.fov = FOV; camera.updateProjectionMatrix();
+  ride.stageFor(off.x, off.y, off.z);
+  ride.snowfall(dt, off.x, off.y);
+}
+
+function tick(dt) {
+  if (pokes) pokes.undo();                // (the pokes ride on top of each frame, then come off)
+  if (dt > 0) ride.update(dt);
+  placeCamera(ride.t, still ? 1 : Math.max(dt, 1e-3), ride.view(still ? 1 : dt));
+  if (pokes) pokes.apply(Math.max(0, dt));
+}
+
+let last = performance.now(), lastState = null;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  tick(still ? 0 : dt);
+  if (captionTimer > 0 && (captionTimer -= dt) <= 0) $('caption').classList.remove('show');
+  label();
+  if (ride.state !== lastState) {          // back at the town after the curtain: the next train's ticket
+    if (ride.state === 'title' && loaded && !still) ticket.show();
+    lastState = ride.state;
+  }
+  renderer.render(scene, camera);
+  NPT.frames++;
+  if (NPT.frames > 2) NPT.ready = true;
+  if (!still || NPT.frames < 4) requestAnimationFrame(frame);
+}
+
+// keep the screen awake while the show runs (a toddler watching shouldn't see it dim mid-ride)
+let wake = null;
+async function keepAwake() {
+  try { if (!wake && navigator.wakeLock && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (started && document.visibilityState === 'visible') keepAwake(); });
+// the big button is there while there is a train to board
+function label() {                       // 'All aboard' only while there is a train to board
+  const b = $('b-board'), show = ride.state === 'title';
+  if ((b.style.display !== 'none') !== show) b.style.display = show ? '' : 'none';
+}
+
+(async () => {
+  $('title').querySelector('p').textContent = 'setting the stage\u2026';
+  await stage.load();
+  stage.build();
+  ride.init();
+  stage.finalize();
+  scene.add(stage.root);
+  pokes = new Pokes(stage, ride, sfx, camera, { reducedMotion: reduced });
+  NPT.pokes = pokes;
+  const at = Q.get('at'), r = Q.get('r');
+  if (at === 'arrived') ride.jump(0, 'arrived');
+  else if (at === 'boarding') ride.jump(0, 'wait');
+  else if (r != null) ride.jump(Number(r));
+  if (Q.get('cocoa') != null) NPT.cocoaAt(Number(Q.get('cocoa')));   // pictures: a moment of the hot cocoa
+  const t0 = Number(Q.get('t') || 0);
+  for (let s = 0; s < t0; s += 1 / 30) tick(1 / 30);   // pictures: run the ride (and the camera) to time t
+  $('b-cam').textContent = 'Camera: ' + VIEWS[view];
+  loaded = true;
+  $('title').querySelector('p').textContent = 'punch your ticket';
+  requestAnimationFrame(frame);
+})();
