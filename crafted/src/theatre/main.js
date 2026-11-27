@@ -35,6 +35,13 @@ let started = false;
 let captionTimer = 0;
 function caption(text) { $('caption').textContent = text; $('caption').classList.add('show'); captionTimer = 3.2; }
 function fade(on) { $('curtain').classList.remove('quick'); $('curtain').classList.toggle('down', on); }
+// goodnight (the bedtime ride's end): the stage dims, the music box winds down, the screen may sleep
+function goodnight(on) {
+  document.body.classList.toggle('goodnight', on);
+  $('caption').classList.remove('show');
+  if (on) { sound.windDown(18); if (wake) { wake.release().catch(() => {}); wake = null; } }
+  else { sound.duck(false); keepAwake(); }
+}
 let quickT = 0;
 function page(on) {                       // the bedtime ride's page turn: a quick dip of the curtain
   const c = $('curtain'); clearTimeout(quickT);
@@ -60,7 +67,7 @@ const data = window.THEATRE;
 const stage = new Stage(data.scene, data.images);
 let pokes = null;
 const ride = new Ride(stage, sound, {
-  caption, fade, page, started: () => started, renderer, reducedMotion: reduced, sfx, camera,
+  caption, fade, page, started: () => started, renderer, reducedMotion: reduced, sfx, camera, goodnight,
   sparkle: (p, n) => pokes && pokes.burst(p, n, 1e6),
   onCut: () => pokes && pokes.clear(),
   autoBoard: () => { if (ticket.state === 'up') ticket.punch(null); else if (ticket.state === 'away') ride.board(); },   // nobody's there: the conductor punches it
@@ -90,6 +97,8 @@ let loaded = false;
 // a tap: at the town, it punches the ticket; once the show is on, whatever it lands on answers
 function tap(x, y) {
   if (!loaded) return null;               // still cutting out the pieces: the title says so
+  // iPhone and iPad: play through the ring/silent switch, like a video would (Safari 16.4+)
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari: no audio session */ }
   sound.init();
   keepAwake();
   if (ride.state === 'title') { if (!ticket.punch(x, y) && ticket.state === 'away') begin(); return 'ticket'; }
@@ -102,7 +111,8 @@ NPT.cocoaAt = (T) => {
   const d = T < 2.31 ? 16.5 * T - 2.7 * T * T : 23.7 + 4 * (T - 2.31);
   ride.jump(COCOA_R + d); ride.sim.cocoaT = T; ride.sim.v = T < 2.31 ? 16.5 - 5.4 * T : 4;
 };
-function act() { if (ride.state === 'title') tap(null, null); else { sound.init(); ride.whistle(); } }
+function act() { if (ride.state === 'title') tap(null, null); else if (ride.state !== 'goodnight') { sound.init(); ride.whistle(); } }
+NPT.rideAgain = () => ride.rideAgain();
 function cycleView() { view = (view + 1) % VIEWS.length; $('b-cam').textContent = 'Camera: ' + VIEWS[view]; }
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(); }
@@ -111,11 +121,13 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyM') { sound.init(); sound.toggleMusic(); }
 });
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest && e.target.closest('#buttons')) return;
+  if (e.target.closest && e.target.closest('#buttons, #goodnight')) return;
   if (e.isPrimary === false && e.pointerType === 'mouse') return;
   tap(e.clientX, e.clientY);
 });
 $('b-board').addEventListener('click', (e) => { e.stopPropagation(); act(); });
+$('b-again').addEventListener('click', (e) => { e.stopPropagation(); sound.init(); ride.rideAgain(); });
+document.getElementById('goodnight').addEventListener('pointerdown', (e) => e.stopPropagation());   // (its button isn't a tap on the stage)
 $('b-ride').addEventListener('click', (e) => { e.stopPropagation(); setRide(ride.mode === 'bedtime' ? 'long' : 'bedtime', true); });
 $('b-whistle').addEventListener('click', (e) => { e.stopPropagation(); sound.init(); ride.whistle(); });
 $('b-cam').addEventListener('click', (e) => { e.stopPropagation(); cycleView(); });
@@ -195,7 +207,7 @@ let wake = null;
 async function keepAwake() {
   try { if (!wake && navigator.wakeLock && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { wake = null; }
 }
-document.addEventListener('visibilitychange', () => { if (started && document.visibilityState === 'visible') keepAwake(); });
+document.addEventListener('visibilitychange', () => { if (started && ride.state !== 'goodnight' && document.visibilityState === 'visible') keepAwake(); });
 // the big button is there while there is a train to board
 function label() {                       // 'All aboard' only while there is a train to board
   const b = $('b-board'), show = ride.state === 'title';

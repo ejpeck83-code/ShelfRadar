@@ -49,14 +49,27 @@ export class Sound {
     if (!this.next) this.next = ctx.currentTime + 0.1;
     while (this.next < ctx.currentTime + 0.4) {
       const [n, ms] = TUNE[this.pos];
-      if (n) this.tine(n, this.next, ms / 1000);
-      this.next += ms / 1000;
+      const k = this.tempo || 1;            // (slower as the music box winds down)
+      if (n) this.tine(n, this.next, (ms / 1000) * k);
+      this.next += (ms / 1000) * k;
       this.pos = (this.pos + 1) % TUNE.length;
     }
   }
 
   // the score drops out for the big moments and comes back in from the top afterwards
+  // goodnight: the music box slows and fades away over `sec` seconds, then stops
+  windDown(sec = 16) {
+    if (!this.ctx) return;
+    this.tempo = 1.5;
+    const g = this.music.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec);
+    clearTimeout(this.windT);
+    this.windT = setTimeout(() => { this.ducked = true; this.tempo = 1; }, sec * 1000 + 100);
+    this.setWind(0);
+  }
+
   duck(on) {
+    if (!on) { clearTimeout(this.windT); this.tempo = 1; }
     if (!this.ctx || on === this.ducked) return;
     this.ducked = on;
     const g = this.music.gain, t = this.ctx.currentTime;

@@ -45,6 +45,13 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
   ("Santa climbs aboard!"); then the whole team takes off, up over the tree and across the moon, glitter
   trailing ("Up and away!"), the fireworks burst, and the curtain comes down. Tap Santa, a toy, the
   sack, the sleigh or the team.
+- Goodnight (the bedtime ride's end): after the sleigh has flown, no curtain and no next train. The
+  camera rises slowly so the town slides down and leaves the moon and the stars; Santa's sleigh glides
+  in and drifts across the moon; the music box slows and fades away; the stage dims; a tag says
+  "Goodnight, the next train leaves tomorrow" with a "Ride again" button; and the screen is allowed to
+  sleep. The long way keeps looping as before.
+- Sound on an iPhone or iPad plays through the ring/silent switch (the page asks for a playback audio
+  session on the first tap, Safari 16.4 and later).
 - W: whistle. C: camera (the stage, or low beside the train). M: music.
 - The long way: the town, the forest (the sign, a deer and a
   hopping rabbit, a fox by a stump, a squirrel on a log, an owl up a pine), the trestle over the

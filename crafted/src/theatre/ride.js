@@ -314,12 +314,20 @@ export class Ride {
       case 'cocoa': if (this.hooks.sfx) this.hooks.sfx.play('sparkle'); break;
       case 'fade': this.hooks.fade && this.hooks.fade(true); break;
       case 'restart': this.reset(); this.hooks.fade && this.hooks.fade(false); break;
+      case 'goodnight': if (this.hooks.goodnight) this.hooks.goodnight(true); break;
     }
   }
 
   // the tap: board the train at the town (false if there is nothing to board)
   board() { return this.sim.board(); }
   whistle() { this.snd.whistle(this.sim.state === 'run'); }
+  // after goodnight: another ride after all (the next train waits at the town with its ticket)
+  rideAgain() {
+    if (this.sim.state !== 'goodnight') return;
+    this.sim.start(this.sim.seed + 1);
+    if (this.hooks.goodnight) this.hooks.goodnight(false);
+    this.onEvent('restart');
+  }
   get state() { return this.sim.state; }
 
   // pictures: jump to a point of the line (state 'arrived' / 'title' / 'wait' for the stations)
@@ -393,6 +401,7 @@ export class Ride {
   update(dt) {
     this.t += dt;
     const t = this.t, sim = this.sim, st = this.st;
+    sim.endHere = this.mode === 'bedtime';  // (the bedtime ride ends at the North Pole: goodnight)
     if (sim.state === 'title' && this.hooks.started && this.hooks.started() && sim.t > AUTO_BOARD) {
       if (this.hooks.autoBoard) this.hooks.autoBoard(); else sim.board();   // (the page punches the ticket first)
     }
@@ -429,16 +438,17 @@ export class Ride {
     this.iceBreak(dt, t);
     // ---- the people: the travellers at the town, the conductor and the children at the North Pole ----
     const toGo = R.STOP - sim.r;
-    this.near = sim.state === 'run' ? clamp(1 - toGo / 420, 0, 1) : sim.state === 'arrived' || sim.state === 'fade' ? 1 : 0;
-    const arrived = sim.state === 'arrived' || sim.state === 'fade';
-    const eT = sim.state === 'wait' ? 1 : arrived ? (sim.t < 6 ? 1 : 0.45) : sim.state === 'run' ? 0.3 + 0.7 * this.near : 0.3;
+    const night = sim.state === 'goodnight';
+    this.near = sim.state === 'run' ? clamp(1 - toGo / 420, 0, 1) : sim.state === 'arrived' || sim.state === 'fade' || night ? 1 : 0;
+    const arrived = sim.state === 'arrived' || sim.state === 'fade' || night;
+    const eT = night ? 0.15 : sim.state === 'wait' ? 1 : arrived ? (sim.t < 6 ? 1 : 0.45) : sim.state === 'run' ? 0.3 + 0.7 * this.near : 0.3;
     this.excite = ease(this.excite, eT, Math.min(1, dt * 2));
     this.gesture = ease(this.gesture, arrived || this.near > 0.7 ? 1 : 0, Math.min(1, dt * 1.6));
     this.wave = ease(this.wave, arrived && sim.t > 4 ? 1 : 0, Math.min(1, dt * 2));
     this.boarding(sim.state === 'wait' ? sim.t : sim.state === 'title' ? -1 : 99);
     this.crossing(sim.crossed ? 99 : sim.waitT, t);
     const celebrating = (sim.state === 'arrived' && sim.t > CELEBRATE_AT) || sim.state === 'fade';
-    this.cele = ease(this.cele, celebrating ? 1 : 0, Math.min(1, dt * 1.5));
+    this.cele = ease(this.cele, night ? 0.3 : celebrating ? 1 : 0, Math.min(1, dt * (night ? 0.4 : 1.5)));   // (goodnight: the town quietens)
     this.fireworks(dt, sim.state === 'arrived' && sim.t > 19 && sim.t < 27);   // (once Santa rings his bell: before that, the toys)
     this.apply(t);
     if (this.cocoa) { this.cocoa.update(dt, t); this.cocoa.kids(arrived && (sim.state === 'fade' || sim.t > 1.5)); }
@@ -714,11 +724,14 @@ export class Ride {
       const u = this.travellers.length ? this.travellers.reduce((a, n) => a + (n.walk || 0), 0) / this.travellers.length : 0;
       focus = 1580 - (1580 - 760) * u;
     }
-    else if (sim.state === 'arrived' || sim.state === 'fade') focus = 1480 - 500 * this.cele;
+    else if (sim.state === 'arrived' || sim.state === 'fade' || sim.state === 'goodnight') focus = 1480 - 500 * Math.max(this.cele, sim.state === 'goodnight' ? 1 : 0);
     else if (sim.state === 'run' && !sim.crossed && sim.r > CARIBOU_R - 60) focus = 1560;   // the herd crossing
     else focus = 926 + this.lead / w + 120;
     // the celebration: the camera draws back and up and along to the giant tree at the end of the line
-    const F = this.finaleCam, k = F ? (sim.state === 'fade' ? 1 : sim.state === 'arrived' ? smooth(CELEBRATE_AT, CELEBRATE_AT + 6, sim.t) : 0) : 0;
+    const F = this.finaleCam, k = F ? (sim.state === 'fade' || sim.state === 'goodnight' ? 1 : sim.state === 'arrived' ? smooth(CELEBRATE_AT, CELEBRATE_AT + 6, sim.t) : 0) : 0;
+    // goodnight: the camera slowly rises; the town and the tree slide down out of the frame and leave the
+    // moon and the stars (they hang from the fly, so they stay)
+    const rise = sim.state === 'goodnight' ? 260 * smooth(1, 18, sim.t) : 0;
     let focusT = null;                                   // narrow screens, celebrating: turn to the giant tree
     if (F && k > 0.05) {
       const p = this.tree.group.getWorldPosition(new THREE.Vector3());
@@ -727,7 +740,7 @@ export class Ride {
       focusT = { x: p.x, z: p.z, k };
     }
     const cocoa = this.cocoa ? this.cocoa.view() : null;   // in close on the coach while the cocoa is out
-    return { x: dx + this.lead + (F ? F.x * k : 0), y: this.camY + (F ? F.y * k : 0), z: F ? F.z * k : 0, focus, focusT, cocoa };
+    return { x: dx + this.lead + (F ? F.x * k : 0), y: this.camY + (F ? F.y * k : 0) + rise, z: F ? F.z * k : 0, focus, focusT, cocoa };
   }
 
   // the snow stays put in the world while the camera moves: flakes wrap round the view

@@ -30,7 +30,8 @@ const res = await page.evaluate(async (LOOPS) => {
   while (loops < LOOPS && T < 1200) {
     window.NPT.tick(dt); T += dt;
     const s = ride.state;
-    if (s !== last) { out.states.push([+T.toFixed(1), s]); if (last === 'fade' && s === 'title') { loops++; ride.board(); } last = s; }
+    if (s !== last) { out.states.push([+T.toFixed(1), s]); if ((last === 'fade' || last === 'goodnight') && s === 'title') { loops++; ride.board(); } last = s; }
+    if (s === 'goodnight' && ride.sim.t > 15) window.NPT.rideAgain();   // (the bedtime ride ends: someone asks for another)
     const nums = [...camera.position.toArray(), ride.loco.group.position.x, ride.loco.group.position.y, ride.coach.group.position.y, ride.loco.group.rotation.z];
     if (nums.some((v) => !Number.isFinite(v))) { out.bad.push([T, s, nums]); if (out.bad.length > 5) break; }
     if (Math.floor(T / 1.5) !== Math.floor((T - dt) / 1.5)) {     // a toddler tapping all over the screen
@@ -48,7 +49,7 @@ console.log('events', res.events.map((e) => e[1] + '@' + e[0]).join(' '));
 const maxc = Math.max(...res.draws.map((d) => d[3])), maxt = Math.max(...res.draws.map((d) => d[4]));
 console.log('draw calls max', maxc, 'textures max', maxt);
 console.log('taps', JSON.stringify(res.taps));
-const fades = res.states.filter((s) => s[1] === 'fade').map((s) => s[0]), runs = res.states.filter((s) => s[1] === 'wait').map((s) => s[0]);
+const fades = res.states.filter((s) => s[1] === 'fade' || s[1] === 'goodnight').map((s) => s[0]), runs = res.states.filter((s) => s[1] === 'wait').map((s) => s[0]);
 console.log('ride lengths (boarding to curtain)', runs.map((r, i) => fades[i] != null ? (fades[i] - r).toFixed(0) + 's' : '?').join(' '));
 console.log(res.draws.filter((d, i) => i % 3 === 0).map((d) => `${d[0]}s ${d[1]} r${d[2]}: ${d[3]} calls ${d[4]} tex`).join('\n'));
 console.log(errors.length ? 'PAGE ERRORS:\n' + [...new Set(errors)].slice(0, 10).join('\n') : 'no page errors');

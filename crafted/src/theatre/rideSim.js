@@ -4,6 +4,8 @@
 //     while it crosses, whistles, and goes on;
 //   the celebration: at the North Pole the train stands longer while the town celebrates at the end
 //     of the line, then the curtain;
+//   goodnight: on the bedtime ride (endHere, set by the ride) the show ends at the North Pole: after
+//     the sleigh has flown, 'goodnight' instead of the curtain and the next train;
 //   hot cocoa: in the forest the train slows right down for a while (the coach's side folds open
 //     and the travellers are served; src/theatre/cocoa.js), cocoaT is the time into it.
 import { Sim } from '../game/sim.js';
@@ -37,9 +39,13 @@ export class RideSim extends Sim {
       this.t += dt;
       if (this.t > 4) this.fire('arrival-bell');
       if (this.t > CELEBRATE_AT) this.fire('celebrate');
-      if (this.t > FINALE) { this.state = 'fade'; this.t = 0; this.events('fade'); }
+      if (this.t > FINALE) {
+        if (this.endHere) { this.state = 'goodnight'; this.t = 0; this.events('goodnight'); }
+        else { this.state = 'fade'; this.t = 0; this.events('fade'); }
+      }
       return;
     }
+    if (this.state === 'goodnight') { this.t += dt; return; }   // (until someone asks for another ride)
     super.step(dt);
     if (this.state === 'run' && this.r >= COCOA_R && !this.done.has('cocoa')) { this.fire('cocoa'); this.cocoaT = 0; }
     if (this.cocoaT != null) {               // slow right down while the cocoa is out (back up to speed after)

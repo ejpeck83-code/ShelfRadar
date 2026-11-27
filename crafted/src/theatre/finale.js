@@ -36,7 +36,7 @@ export class Finale {
 
   reset() {
     if (!this.ok) return;
-    this.path = null; this.lastT = -1;
+    this.path = null; this.lastT = -1; this.lastGT = null;
     this.apply(0, 0);
   }
 
@@ -132,8 +132,9 @@ export class Finale {
   update(dt, t) {
     if (!this.ok) return;
     const sim = this.ride.sim;
-    const T = sim.state === 'arrived' ? sim.t : sim.state === 'fade' ? FLY[1] + 1 : 0;
+    const T = sim.state === 'arrived' ? sim.t : sim.state === 'fade' || sim.state === 'goodnight' ? FLY[1] + 1 : 0;
     this.apply(T, t);
+    if (sim.state === 'goodnight') this.moonlit(sim.t, t, dt);
     const S = this.ride.hooks.sfx, L = this.lastT;
     const passed = (m) => L < m && T >= m;
     if (T > 0 && S) {
@@ -154,6 +155,28 @@ export class Finale {
       this.spark(this.sleigh, 3, -0.3);
     }
     this.lastT = T;
+  }
+
+  // goodnight: Santa's sleigh glides in from the left and drifts slowly across the moon, far off, rocking
+  // a little (it's placed on the line from the camera to the moon each frame: the moon hangs from the
+  // fly and stays put on the screen while the camera rises)
+  moonlit(gt, t, dt) {
+    const cam = this.ride.hooks.camera;
+    if (!cam) return;
+    const st = this.st, zg = this.sleigh.L.z - 800;
+    const [mx, my] = st.world(MOON[0], MOON[1], -900);
+    const moon = new THREE.Vector3(mx, my, -900).add(cam.position.clone().sub(new THREE.Vector3(-160, 100, 800)));
+    const at = cam.position.clone().lerp(moon, (zg - cam.position.z) / (moon.z - cam.position.z));
+    const fp = (2 * (cam.position.z - zg) * Math.tan((15 * Math.PI) / 180)) / 1080;   // world units per frame px there
+    const R = 270 * fp;                                          // (the moon's radius)
+    at.x += R * (-2.6 + 2.3 * smooth(0, 9, gt) + 0.012 * Math.max(0, gt - 9));
+    at.y += R * (0.22 + 0.04 * Math.sin(gt * 1.1));            // (above the tree's star, across the moon's middle)
+    this.sleigh.group.position.copy(this.set.worldToLocal(at));
+    this.sleigh.group.rotation.z = 0.04 * Math.sin(gt * 1.1 + 0.6);
+    const S = this.ride.hooks.sfx;
+    if (S && this.lastGT != null && this.lastGT < 1.5 && gt >= 1.5) S.play('jingle');
+    this.lastGT = gt;
+    if ((this.nextTwinkle = (this.nextTwinkle ?? 0) - dt) <= 0) { this.nextTwinkle = 0.6; this.spark(this.sleigh, 2, -0.3); }
   }
 
   // how far a narrow screen should turn from the tree toward the sack (while the toys go in)

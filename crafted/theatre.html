@@ -33,6 +33,19 @@
   #curtain { position: fixed; inset: 0; background: #05070f; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; z-index: 2; }
   #curtain.down { opacity: 1; }
   #curtain.quick { transition: opacity .35s ease; }
+  /* goodnight (the bedtime ride's end): the stage dims slowly, a tag says goodnight */
+  #night { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 2s ease;
+           background: radial-gradient(ellipse at 70% 22%, rgba(5,7,15,.35), rgba(5,7,15,.92) 70%); }
+  body.goodnight #night { opacity: .8; transition: opacity 24s ease 4s; }
+  #goodnight { top: 18%; left: 50%; transform: translate(-50%, 20px) rotate(-1.5deg); opacity: 0; pointer-events: none; text-align: center;
+               padding: 14px 26px 16px 40px; transition: opacity 3s ease 2s, transform 3s ease 2s;
+               background-image: radial-gradient(circle at 18px 50%, var(--night) 0 4px, transparent 4.5px), linear-gradient(180deg, rgba(255,255,255,.25), rgba(0,0,0,.04)); }
+  #goodnight h2 { margin: 0; font-size: clamp(22px, 4vw, 38px); font-weight: normal; font-variant: small-caps; letter-spacing: .06em; color: var(--red); }
+  #goodnight p { margin: 4px 0 10px; font-size: 14px; font-style: italic; opacity: .8; }
+  #goodnight button { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px dashed var(--twine); border-radius: 3px; min-height: 44px; padding: 0 16px; cursor: pointer; }
+  #goodnight button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  body.goodnight #goodnight { opacity: 1; transform: translate(-50%, 0) rotate(-1.5deg); pointer-events: auto; }
+  body.goodnight #buttons, body.goodnight #keys { opacity: .25; transition: opacity 6s ease; }
   /* the ticket: comes up from below, bobs, a star is punched out of it, it flies off */
   #ticket { position: fixed; left: 50%; top: 52%; width: min(92vw, 580px, calc(50vh * 2.17)); aspect-ratio: 1000 / 460; z-index: 5; cursor: pointer;
             transform: translate(-50%, 120vh) rotate(8deg); transition: transform .9s cubic-bezier(.2,.9,.3,1.15); filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); touch-action: manipulation; }
@@ -47,15 +60,17 @@
   @media (max-width: 720px) { #keys { display: none; } }
   @media (orientation: portrait) { #ticket { top: 36%; } }   /* up in the sky, clear of the travellers */
   @media (orientation: landscape) and (max-height: 500px) { #ticket { top: 58%; width: min(92vw, 580px, calc(46vh * 2.17)); } #keys { display: none; } }   /* a phone on its side: under the title */
-  @media (prefers-reduced-motion: reduce) { .tag, #title, #curtain { transition: none; } #ticket.up canvas { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .tag, #title, #curtain, #night, #goodnight { transition: none !important; } #ticket.up canvas { animation: none; } }
 </style>
 </head>
 <body>
 <div id="stage" aria-label="A papercraft theatre: a steam train's night ride from a snowy town to the North Pole. Tap anything on the stage."></div>
+<div id="night"></div>
 <div id="curtain"></div>
 <div id="title" class="tag"><h1>North Pole Express</h1><p>a papercraft theatre</p></div>
 <div id="ticket" role="button" aria-label="Punch the ticket to start the show"><canvas></canvas></div>
 <div id="caption" class="tag" role="status" aria-live="polite"></div>
+<div id="goodnight" class="tag" role="status" aria-live="polite"><h2>Goodnight</h2><p>the next train leaves tomorrow</p><button id="b-again" type="button">Ride again</button></div>
 <div id="buttons">
   <button id="b-board" type="button">Punch the ticket</button>
   <button id="b-ride" type="button">Ride: bedtime</button>
