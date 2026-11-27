@@ -333,8 +333,8 @@ cars = {'loco': {'at': [(loco['rect'][0] + loco['rect'][2]) / 2, RAIL], 'z': LZ}
         'coach': {'at': [(co['rect'][0] + co['rect'][2]) / 2, RAIL], 'z': co['z']}}
 
 # a glitter star off its thread, for the fireworks
-_st = Image.open('cut/05_stars.png').crop((0, 300, 330, 600))
-fx = {'star': webp(_st.crop(_st.getchannel('A').getbbox()), 'fx_star')}
+from starcut import whole_star                              # (a whole star: an earlier crop was half a star and a neighbour's tip)
+fx = {'star': webp(whole_star(), 'fx_star')}
 _lfx = json.load(open('layers_lake/fx.json'))                # the ice giving way
 for kind, names in _lfx.items():
     fx[kind] = [webp(Image.open('layers_lake/' + n), n[:-4]) for n in names]

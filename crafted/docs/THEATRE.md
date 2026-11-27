@@ -11,15 +11,21 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
 ## Play it
 
 `dist/theatre.html` (keep `dist/theatre_art.js` and `dist/theatre_art_late.js` beside it), or
-`dist/theatre_single.html` (one file).
+`dist/theatre_single.html` (one file; built locally, not in the repository). With GitHub Pages on for
+the repository, the `index.html` at its root opens the theatre and passes a `?name=` along, so a link
+like `.../?name=Nolan` hands a friend's toddler a ticket with their own name on it.
 `dist/artifact/` is the published artifact: a small page with its art in two script files beside it
 (the whole theatre in one file is over the artifact's size limit).
 
-- The ticket: a papercraft ticket comes up over the town's station. Tap it (or Space / Enter, or
-  "Punch the ticket") and a star is punched out of it where you tapped; the card star tumbles away,
-  the ticket flies off, the travellers board, the bell rings, the whistle blows, the train leaves.
-  Every train has its ticket: it comes up again at the town after the curtain (and if nobody punches
-  it, the conductor does after a few seconds, so the show runs on by itself).
+- The ticket: a papercraft ticket comes up over the town's station, and the conductor punches it the
+  way conductors do, over and over: each tap (or Space / Enter, or "All aboard") punches the next
+  letter of the child's name through the card as a quick flurry of little round holes, the punch
+  clicking, bits of card dropping away. The name comes from the link (`?name=Nolan`) or the "whose
+  ticket?" field on the title, and is remembered on the device; with no name he punches a star, a
+  heart, a moon, a tree and a bell. When the word is done (or the tapping stops for a few seconds: he
+  finishes it), a ding, the ticket flies off, the travellers board, the bell rings, the whistle blows,
+  the train leaves. Every train has its ticket: it comes up again at the town after the curtain (and if
+  nobody punches it, the conductor does, so the show runs on by itself).
 - Tap anything: once the show is on, whatever a tap lands on answers. The people hop and wave (the
   elves and children giggle, the conductor rings his bell), the animals call (the owl hoots, the seals
   bark, the bear grumbles, the deer and caribou snort, the fox yips, the rabbit and squirrel squeak),
@@ -34,10 +40,15 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
   curtain) to the tunnel; a page turn to the summit, over the edge, down into the gorge and across
   the cracking lake, back on the rails as the northern lights come down over the camp; a page turn to
   the North Pole town, the workshop, the station and the celebration.
+- Santa flies over (both rides): coming off the lake under the northern lights, the train eases right
+  down, and Santa's sleigh rises from behind the trees on the left, team and all, and glides across the
+  sky over the train, bells going, glitter trailing ("Look! Santa!"); the train whistles hello and he's
+  off up to the right. Tap him on the way past.
 - Hot cocoa (both rides): in the forest the train slows right down, the camera comes in close on the
   coach, and its side folds down like a pop-up book. Inside, the travellers sit on their bench under
-  the lamps; the conductor's arm reaches in with the pot and pours for each of them in turn, and each
-  gets a steaming mug to sip from. Tap a mug and a marshmallow drops in. Then the side folds back up.
+  the lamps holding empty cups; the conductor walks along the aisle with the pot, stops at each of them
+  in turn, tips it and pours (a stream of cocoa from the spout into the cup), and the cup fills, steam
+  and marshmallows. Tap a cup and a marshmallow drops in. Then the side folds back up.
   At the North Pole the two children greet the train with a mug each.
 - The end of the line: Santa's sleigh waits under the giant tree, its lantern lit, two caribou
   harnessed to it with bells round their middles, Santa beside it waving. As the town celebrates, the
@@ -111,12 +122,16 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
   (nothing to load; each short and soft, and rate limited for a toddler tapping the same owl).
 - `src/theatre/ticket.js` + `theatre/pipeline/ticket.py`: the ticket, made from the stage's own
   photographed materials (the signpost arrows' cream card, the postbox's red felt, the hanging star,
-  the workshop's red corrugated card cut into letters); the star is punched out of a canvas.
+  the workshop's red corrugated card cut into letters), with a blank strip under EXPRESS for the punch.
+  The punch is a 5x7 dot font (A to Z) and five 7x7 shapes, cut hole by hole out of a canvas.
+  `tools/theatre_ticket.mjs` checks it (a name from the link, the shapes, a typed name).
 - `src/theatre/cocoa.js` + `theatre/pipeline/cocoa_cut.py`, `cocoa.py`: the hot cocoa. The coach's
   painted side is cut out of its picture as a flap hinged along its bottom edge (its inner face is the
   folding wall from the cocoa sheet); behind the hole, the far wall (the window strip over planks of
   its own wood), the bench, the travellers sitting down with their arms pinned at their shoulder studs
-  (a resting arm each side until served, then a mug arm), the conductor's arm with the pot. Everything
+  (a resting arm, and an empty cup from `cupcut.py` that becomes the full mug once poured), the conductor
+  walking the aisle with the pot pinned at his hand (it's tipped so its spout sits over each cup's
+  mouth, worked out every frame from the two pieces' own points). Everything
   is a function of the beat's clock (`RideSim.cocoaT`), so `?cocoa=<seconds>` takes a picture of any
   moment of it. The camera comes in close for it, so these pieces keep their art at full size (the
   exporter's shrink rings at a cut edge, and close up a ring is a line) and get a gentle relief (a
@@ -129,6 +144,10 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
   its place on the frame and the camera), deeper in as it goes so it gets smaller. Like the cocoa, all
   of it is a function of the time since arriving (`?at=arrived&t=<s>` takes a picture of any moment).
   Narrow screens turn from the tree toward the sack while the toys go in.
+- The flyover on the tundra (`town.py` glues the same sleigh pieces into one small card, `N68_sky_sleigh`;
+  `ride.js` `skyRide`): the card follows the camera like the aurora, in front of the far mountains, so
+  its path is drawn on the frame; `RideSim.flyT` is its clock and slows the train, and `?fly=<seconds>`
+  takes a picture of any moment of it.
 - `src/theatre/main.js`: the page: the camera (the hero view carried along with the train, a little
   ahead of it when it runs; it breathes so the planes slide past each other; narrow screens turn
   toward what matters), controls, sound (the game's `Sound`), captions, the curtain.
@@ -171,8 +190,9 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
 - No voices: the tap sounds are synthesized. A recorded "All aboard!", "Tickets, please!" and the
   children's "Hooray!" would do more for a toddler than any of the picture work.
 - The bedtime ride skips the corkscrew, the climb, the tundra's bear and the caribou crossing (the
-  long way has them). `CUTS` in `src/theatre/ride.js` says where it turns the page. With the cocoa it
+  long way has them). Santa's flyover happens on both. `CUTS` in `src/theatre/ride.js` says where it turns the page. With the cocoa it
   is about three minutes twenty from boarding to the curtain.
+- No song for the hot cocoa yet (an original one is planned).
 - The elves don't throw the toys: the toys hop into the sack by themselves (a little magic; an elf's
   throwing arm would need its own art).
 

@@ -1,4 +1,4 @@
-# The ticket the show starts with (the toddler punches a star out of it): made from the stage's own
+# The ticket the show starts with (the conductor punches the child's name into it, a tap a letter): made from the stage's own
 # photographed materials, so it sits with the rest of the craft:
 #   the card: the cream cardstock of the North Pole signpost's arrows (raw/u63), tiled, with the
 #     notched corners of a ticket and a torn deckle edge showing the white core, like the arrows';
@@ -90,22 +90,22 @@ img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).convert('RGBA')
 img.putalpha(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)))
 
 # the glitter star sticker on the stub, a little crooked, with its shadow
-_st = Image.open('cut/05_stars.png').crop((0, 300, 330, 600))
-from comps import split
-star = max((p for p, _ in split(_st)), key=lambda p: p.width * p.height)   # the one whole star (not its neighbour's tip)
+from starcut import whole_star
+star = whole_star()                                       # the glitter star, whole, off its thread
 star = star.resize((150, int(150 * star.height / star.width)), Image.LANCZOS).rotate(-9, resample=Image.BICUBIC, expand=True)
 sh = Image.new('RGBA', star.size, (60, 20, 10, 255)); sh.putalpha(star.getchannel('A').filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * 0.45)))
 sx, sy = (STUB - 16) // 2 - star.width // 2, H // 2 - star.height // 2
 img.alpha_composite(sh, (sx + 4, sy + 5)); img.alpha_composite(star, (sx, sy))
 
-# the lettering: red corrugated card, cut out letter by letter
+# the lettering: red corrugated card, cut out letter by letter; the strip under EXPRESS is left
+# blank for the conductor's punch (the child's name, or the shapes: theatre/ticket.js ROW_Y = 262),
+# with a faint pencil line under it and ADMIT ONE below
 face = (STUB + W) // 2 + 4
-letter(img, 'NORTH POLE', face, 128, 72, 11)
-letter(img, 'EXPRESS', face, 228, 88, 12)
-letter(img, 'ADMIT ONE', face, 336, 40, 13)
-# a sliver of pencil: the little rule between the name and ADMIT ONE
+letter(img, 'NORTH POLE', face, 86, 58, 11)
+letter(img, 'EXPRESS', face, 164, 72, 12)
+letter(img, 'ADMIT ONE', face, 372, 36, 13)
 rule = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(rule).line((face - 120, 290, face + 120, 291), fill=(120, 60, 40, 150), width=2)
+ImageDraw.Draw(rule).line((face - 230, 320, face + 230, 321), fill=(120, 60, 40, 110), width=2)
 img.alpha_composite(rule)
 img.save('layers_ui/ticket.png')
 print('ticket', img.size)

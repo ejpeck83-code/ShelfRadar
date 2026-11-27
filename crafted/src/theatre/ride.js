@@ -8,7 +8,7 @@
 //   and its pins ride the crank pins; cotton steam puffs four times a turn of the drivers.
 import * as THREE from 'three';
 import { lin } from './stage.js';
-import { RideSim, CARIBOU_R, CELEBRATE_AT, COCOA_R } from './rideSim.js';
+import { RideSim, CARIBOU_R, CELEBRATE_AT, COCOA_R, FLYBY_LEN } from './rideSim.js';
 import { Cocoa } from './cocoa.js';
 import { Finale } from './finale.js';
 import { R, railTop, skidAt, actAt } from '../world/route.js';
@@ -142,17 +142,22 @@ export class Ride {
     // the ice giving way: cracks thrown down under the sliding loco, floes breaking off behind it over
     // dark water
     const fxm = (tex, tint, key) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, color: lin(tint), transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; st.root.add(st.add(key, m)); return m; };
+    // the cracks and floes lie on the far ice the train slides over (behind the train, in front of that
+    // ice): a crack is dark (the water showing through) and shoots out ahead of the loco along the line;
+    // floes break off behind the coach and tip into the dark water
+    this.ICEZ = -150;
     this.cracks = []; this.floes = [];
-    for (let i = 0; i < 10; i++) { const tx = st.tex[meta.fx.cracks[i % meta.fx.cracks.length]]; this.cracks.push({ m: fxm(tx, [1, 1, 1], -99.4 + i * 1e-3), tex: tx, alive: false }); }
+    for (let i = 0; i < 10; i++) { const tx = st.tex[meta.fx.cracks[i % meta.fx.cracks.length]]; this.cracks.push({ m: fxm(tx, [0.1, 0.16, 0.34], this.ICEZ + 0.2 + i * 1e-3), tex: tx, alive: false }); }
     for (let i = 0; i < 18; i++) {
       const tx = st.tex[meta.fx.floes[i % meta.fx.floes.length]];
-      this.floes.push({ m: fxm(tx, [0.78, 0.84, 1], -98.8 + i * 1e-3), hole: fxm(tx, [0.05, 0.08, 0.2], -99.7 + i * 1e-3), tex: tx, alive: false });
+      this.floes.push({ m: fxm(tx, [0.78, 0.84, 1], this.ICEZ + 0.6 + i * 1e-3), hole: fxm(tx, [0.05, 0.08, 0.2], this.ICEZ + 0.1 + i * 1e-3), tex: tx, alive: false });
     }
     this.nextCrack = 0; this.jolt = 0; this.crackI = 0; this.floeI = 0;
-    this.iceY = railY - st.wpp(-100) * 26;         // on the ice just in front of the (sunken) rails
+    this.iceY = st.world(960, 878, this.ICEZ)[1];  // (world y of the far ice just above the rails, at that depth)
     // pieces flown in from above for one act (the aurora backdrop and its ribbons): where they come in
     // and go out along the line, and how far up they wait (clear of the top of the frame)
     this.flown = [];
+    this.sky = st.rows.find((row) => row.L.row && row.L.row.flyby) || null;   // Santa's sleigh, far off (skyRide)
     for (const row of st.rows) {
       const F = row.L.row && row.L.row.fly;
       if (!F || row.child) continue;
@@ -481,15 +486,15 @@ export class Ride {
   // on the lake: every so often a crack shoots out under the loco with a report; a moment later, once
   // the coach is over it, the ice there breaks into floes that tip and settle into the dark water
   iceBreak(dt, t) {
-    const sim = this.sim, w = this.st.wpp(-100);
+    const sim = this.sim, w = this.st.wpp(this.ICEZ);
     this.jolt *= Math.exp(-dt * 5);
     const onIce = sim.state === 'run' && sim.r > R.BOTTOM + 25 && sim.r < R.ICE_END - 45;
     if (onIce && sim.r > this.nextCrack) {
       if (!this.saidCrack) { this.saidCrack = true; this.onEvent('cracking'); }
       this.nextCrack = sim.r + 30 + this.rnd() * 26;
       const c = this.cracks[this.crackI++ % this.cracks.length];
-      const x = this.loco.group.position.x + (220 + this.rnd() * 260) * w, len = (760 + this.rnd() * 420) * w;   // ahead: the train runs onto it
-      Object.assign(c, { alive: true, age: 0, x, len, h: 1.25 * len * c.tex.image.height / c.tex.image.width, flip: this.rnd() < 0.5 ? -1 : 1, broke: false });
+      const x0 = this.loco.group.position.x + (120 + this.rnd() * 80) * w, len = (520 + this.rnd() * 360) * w;   // from the loco's nose, ahead: the train runs onto it
+      Object.assign(c, { alive: true, age: 0, x0, x: x0 + len / 2, len, h: 1.15 * len * c.tex.image.height / c.tex.image.width, flip: this.rnd() < 0.5 ? -1 : 1, broke: false });
       c.m.material.map = c.tex; c.m.visible = true; c.m.rotation.z = (this.rnd() - 0.5) * 0.12;
       this.jolt = 0.05;
       const S = this.snd;
@@ -500,14 +505,14 @@ export class Ride {
       c.age += dt;
       const g = Math.min(1, c.age / 0.3);              // it shoots out, then (long behind the train) fades
       if (c.age > 14) { c.alive = false; c.m.visible = false; continue; }
-      c.m.position.set(c.x, this.iceY + this.st.pathY(c.x), -99.4); c.m.scale.set(c.len * g * c.flip, c.h, 1); c.m.material.opacity = 0.95 * Math.min(1, (14 - c.age) / 2);
+      c.m.position.set(c.x0 + (c.len * g) / 2, this.iceY + this.st.pathY(c.x), this.ICEZ + 0.2); c.m.scale.set(c.len * g * c.flip, c.h, 1); c.m.material.opacity = 0.9 * Math.min(1, (14 - c.age) / 2);   // (it shoots out from its start)
       if (!c.broke && this.coach.group.position.x > c.x - 120 * w) {   // the ice gives way as the coach goes over
         c.broke = true;
         for (let k = 0; k < 2 + Math.floor(this.rnd() * 2); k++) {
           const f = this.floes[this.floeI++ % this.floes.length];
           const sz = (300 + this.rnd() * 160) * w;
           const fx_ = c.x + (this.rnd() - 0.5) * c.len * 0.8;
-          Object.assign(f, { alive: true, age: 0, x: fx_, y: this.iceY + this.st.pathY(fx_) - (this.rnd() * 18) * w, sz, tilt: (this.rnd() < 0.5 ? -1 : 1) * (0.14 + this.rnd() * 0.22), sink: (14 + this.rnd() * 26) * w, ph: this.rnd() * 6 });
+          Object.assign(f, { alive: true, age: 0, x: fx_, y: this.iceY + this.st.pathY(fx_) - (this.rnd() * 10) * w, sz, tilt: (this.rnd() < 0.5 ? -1 : 1) * (0.14 + this.rnd() * 0.22), sink: (14 + this.rnd() * 26) * w, ph: this.rnd() * 6 });
           f.m.visible = true; f.hole.visible = true;
           if (this.snd.ctx) this.snd.noiseBurst(this.snd.ctx.currentTime + 0.05 * k, 0.4, 420, 0.8, 0.22, 'lowpass');
         }
@@ -520,9 +525,9 @@ export class Ride {
       const u = Math.min(1, f.age / 1.4), e = u * u * (3 - 2 * u);
       const asp = f.tex.image.height / f.tex.image.width;
       const bob = Math.sin(t * 1.6 + f.ph) * 2 * w * e;
-      f.m.position.set(f.x, f.y - f.sink * e + bob, -98.8); f.m.scale.set(f.sz, f.sz * asp, 1);
+      f.m.position.set(f.x, f.y - f.sink * e + bob, this.ICEZ + 0.6); f.m.scale.set(f.sz, f.sz * asp, 1);
       f.m.rotation.z = f.tilt * e + 0.02 * Math.sin(t * 1.3 + f.ph) * e; f.m.material.opacity = 1;
-      f.hole.position.set(f.x, f.y - 4 * w, -99.7); f.hole.scale.set(f.sz * 1.15, f.sz * asp * 1.1, 1); f.hole.material.opacity = 0.92 * Math.min(1, f.age / 0.4);
+      f.hole.position.set(f.x, f.y - 4 * w, this.ICEZ + 0.1); f.hole.scale.set(f.sz * 1.15, f.sz * asp * 1.1, 1); f.hole.material.opacity = 0.92 * Math.min(1, f.age / 0.4);
     }
   }
 
@@ -785,5 +790,37 @@ export class Ride {
       c.grp.position.y += (1 - k) * f.up;
     }
     for (const [name, a] of Object.entries(this.setAt)) this.st.sets.get(name).group.visible = Math.abs(cx - a.x) < 4200;
+    this.skyRide();
+  }
+
+  // the surprise on the tundra: while the train crawls, Santa's sleigh crosses under the northern
+  // lights, in front of the far mountains. It rises from behind the trees on the left, glides slowly
+  // over the middle of the screen (over the train), and dashes off up to the right; bells all the way, a glitter
+  // trail off the runners, and the train whistles hello. (The card follows the camera like the aurora,
+  // so its path is on the frame: frame px from its place at (960, 300).)
+  skyRide() {
+    const row = this.sky;
+    if (!row) return;
+    const c = row.copies[0], T = this.sim.flyT;
+    const on = T != null && T > 0 && T < FLYBY_LEN;
+    c.grp.visible = on;
+    if (!on) { this.skyLast = null; return; }
+    const ease = (v) => v + (0.7 * Math.sin(2 * Math.PI * v)) / (2 * Math.PI);   // quick at the ends, slow in the middle
+    const at = (v) => { const k = ease(v); return [-700 + 3320 * k, 540 - 360 * k - 40 * Math.sin(Math.PI * k)]; };
+    const u = T / FLYBY_LEN, [fx, fy] = at(u), [gx, gy] = at(Math.min(1, u + 0.01));
+    const w = this.st.wpp(row.L.z), t = this.t;
+    c.grp.position.x += (fx - 960) * w;
+    c.grp.position.y -= (fy - 300 + 7 * Math.sin(t * 5)) * w;
+    c.grp.rotation.z = 0.8 * Math.atan2(-(gy - fy), gx - fx) + 0.03 * Math.sin(t * 3);
+    const L = this.skyLast ?? 0, passed = (m) => L < m && T >= m, S = this.hooks.sfx;
+    if (S && T > 1 && T < FLYBY_LEN - 1 && (this.skyJ = (this.skyJ ?? 0) - (T - L)) <= 0) { this.skyJ = 0.9; S.play('jingle'); }
+    if (passed(2.2) && this.hooks.caption) this.hooks.caption('Look! Santa!');
+    if (passed(4.0) || passed(4.65)) this.snd.whistle(false);      // the train says hello
+    if (this.hooks.sparkle && (this.skyTrail = (this.skyTrail ?? 0) - (T - L)) <= 0) {
+      this.skyTrail = 0.08;
+      c.grp.updateMatrixWorld();
+      this.hooks.sparkle(c.grp.localToWorld(new THREE.Vector3(-0.42 * row.p.w, -0.34 * row.p.h, 0)), 2);
+    }
+    this.skyLast = T;
   }
 }

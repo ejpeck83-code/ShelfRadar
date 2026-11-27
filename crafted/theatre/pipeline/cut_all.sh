@@ -56,6 +56,7 @@ python3 key.py raw/u71_cocoa_props.png cut/u71_cocoa_props.png
 python3 softkey.py raw/u71_cocoa_props.png cut/u71_cocoa_soft.png
 python3 key.py raw/u72_cocoa_folk.png cut/u72_cocoa_folk.png
 python3 cocoa_cut.py         # the coach's inside, the cocoa things, the travellers sitting down (parts/cocoa.json)
+python3 cupcut.py            # their cups before the conductor pours (the mugs with the cocoa taken out)
 python3 key.py raw/u73_sleigh.png cut/u73_sleigh.png        # Santa's sleigh and harness (town.py splits it)
 python3 key.py raw/u74_toys.png cut/u74_toys.png
 python3 key.py raw/u75_santa.png cut/u75_santa.png

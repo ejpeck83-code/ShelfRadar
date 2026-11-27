@@ -2,9 +2,14 @@
 
 > **The papercraft theatre** is the main build now: the whole ride as a layered, photographed
 > papercraft stage (felt, card, cotton, craft sticks) in the browser, made for a toddler to watch and
-> tap. Punch the ticket, tap anything on the stage, hot cocoa in the coach, and Santa's sleigh across
-> the moon at the end of the line; a three-minute bedtime ride that ends with goodnight, or the long way.
-> Play `crafted/dist/theatre_single.html` (one file, open it in a browser). How it is built:
+> tap. The conductor punches the child's name into the ticket a tap at a time, anything on the stage
+> answers a tap, hot cocoa is poured in the coach, Santa flies over the train under the northern
+> lights, and his sleigh crosses the moon at the end of the line; a three-minute bedtime ride that ends
+> with goodnight, or the long way.
+> **Play it:** with GitHub Pages on (Settings, Pages, deploy from the `main` branch, root), the
+> repository's own page opens the theatre; add `?name=Nolan` to the link for a named ticket. Or open
+> `crafted/dist/theatre.html` from a download of the repository (keep its two `theatre_art` scripts
+> beside it). How it is built:
 > `crafted/docs/THEATRE.md`; the art pipeline: `crafted/theatre/pipeline/README.md`.
 >
 > Below it, in this repository: the original ESP32 sketch (this README) and a 3D WebGL take on the

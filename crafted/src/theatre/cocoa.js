@@ -11,6 +11,8 @@ import { COCOA_LEN } from './rideSim.js';
 const OPEN = [1.6, 3.0], CLOSE = [14.8, 16.0], CAM = [0, 2.0, 15.4, 17.4];
 const POT_IN = 3.0, SERVE0 = 4.0, SERVE = 2.2, POUR = 0.9, POT_OUT = 0.8;
 const FOLD = 1.78;                        // how far the side folds down (radians: a little past flat)
+const HOLD = 0.34, TIP = 0.68;           // the pot: held up (radians), and how far it tips to pour (from above the cup)
+const ZAXIS = new THREE.Vector3(0, 0, 1);
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const backOut = (u) => { const s = 1.6; u -= 1; return u * u * ((s + 1) * u + s) + 1; };   // overshoots a little, settles
 
@@ -23,15 +25,24 @@ export class Cocoa {
     this.ok = !!(meta && this.side && this.back && this.inside);
     if (!this.ok) return;
     this.back.group.rotation.y = Math.PI;              // the flap's inner face (the side seen from inside)
-    this.shown = [this.inside, N('coach_seats'), N('c_pot')].filter(Boolean);
+    this.cond = N('c_conductor'); this.pot = N('c_pot'); this.condArm = N('c_conductor_arm');
+    this.shown = [this.inside, N('coach_seats')].filter(Boolean);
+    this.coach = ride.coach;
+    // (the pieces stand where they were laid out until the train moves: local points can be read now)
+    st.root.updateMatrixWorld(true);
+    const localOf = (node, [fx, fy], z) => { const [wx, wy] = st.world(fx, fy, z); return node.group.worldToLocal(new THREE.Vector3(wx, wy, z)); };
     this.folk = meta.folk.map((f) => {
       const n = (k) => N(`c_${f.who}_${k}`);
-      const o = { ...f, cup: f.mug, body: n('body'), rest: n('rest'), restL: n('restL'), mug: n('mug'), ph: f.who.length * 1.3 };   // (cup: the mug's frame point)
+      const o = { ...f, body: n('body'), rest: n('rest'), cupArm: n('cup'), mug: n('mug'), ph: f.who.length * 1.3 };
+      o.mouthLocal = localOf(o.mug, f.mouth, o.mug.L.z);          // the cup's mouth, in its arm's own space
       this.shown.push(o.body);
       return o;
     });
-    this.pot = N('c_pot');
-    this.coach = ride.coach;
+    this.spoutLocal = this.pot ? localOf(this.pot, meta.pot.spout, this.pot.L.z) : null;
+    this.condArmRest = (-14 * Math.PI) / 180;
+    // the cocoa pouring: a soft brown ribbon from the spout to the cup
+    this.stream = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: st.blob, color: new THREE.Color('#4a2716'), transparent: true, depthWrite: false, opacity: 0.95 }));
+    this.stream.visible = false; st.root.add(this.stream);
     this.glows = ['L09c_coach_glow', 'L09c_coach_halo'].map(N).filter(Boolean).map((n) => ({ mat: n.mat, op: n.L.opacity ?? 1 }));
     // the lamps' warm glow on the far wall
     this.lamps = meta.lamps.map(([x, y]) => {
@@ -69,8 +80,10 @@ export class Cocoa {
     this.kids(false);
   }
 
-  // the mug arm's mug, in its own group's space (the right part of the arm picture, its top)
+  // a mug's mouth, in its arm's own space (the travellers' measured; the children's estimated)
   mugLocal(n) {
+    const f = this.folk && this.folk.find((q) => q.mug === n || q.cupArm === n);
+    if (f) return f.mouthLocal.clone();
     const g = n.card.children[0].geometry.parameters;
     return new THREE.Vector3(n.card.position.x + g.width * 0.28, n.card.position.y + g.height * 0.08, 1);
   }
@@ -88,33 +101,50 @@ export class Cocoa {
     for (const n of this.shown) n.group.visible = see;
     for (const m of this.lamps) { m.visible = see; m.material.opacity = 0.34 * open * (1 + 0.06 * Math.sin(t * 9 + m.position.x)); }
     for (const g of this.glows) g.mat.opacity = g.op * (1 - Math.min(1, open * 1.4));
-    // the conductor's arm: in at the coach's back end (it stands on the platform there), along to each
-    // mug in turn, pours, and back out
-    const P = this.pot, w = this.st.wpp(P.L.z);
+    // the conductor: in from the back platform, along the aisle to each cup in turn, tips the pot and
+    // pours, on to the next, and out at the front end
+    const C = this.cond, P = this.pot, W = this.meta.walk;
     const end = SERVE0 + SERVE * this.folk.length;
-    const x0 = (this.meta.side[0] - 52 - this.meta.pot.pin[0]) * w;          // its shoulder at the platform
-    const xs = this.folk.map((f) => (f.cup[0] - this.meta.pot.spout[0]) * w);   // its spout over each mug
-    let px = x0, tilt = 0;
-    if (on && T >= POT_IN) {
-      if (T < SERVE0) px = x0 + (xs[0] - x0) * smooth(POT_IN, SERVE0, T);
-      else if (T < end) {
-        const i = Math.min(this.folk.length - 1, Math.floor((T - SERVE0) / SERVE)), u = T - SERVE0 - i * SERVE;
-        const from = i ? xs[i - 1] : xs[0];
-        px = from + (xs[i] - from) * smooth(0, 0.6, u);
-        tilt = smooth(0.6, 0.85, u) * (1 - smooth(0.6 + POUR, 0.9 + POUR, u)) * (0.38 + 0.04 * Math.sin(t * 20));
-      } else px = xs[xs.length - 1] + (x0 - xs[xs.length - 1]) * smooth(end, end + POT_OUT, T);
+    let x = null, tilt = 0, moving = false;
+    if (C) {
+      const w = this.st.wpp(C.L.z), xin = C.base.x + W.in * w, xout = C.base.x + W.out * w;
+      // where he stands to pour for each of them: the pot tipped, its spout just over that cup's mouth
+      const tipped = new THREE.Vector3().copy(this.spoutLocal).applyAxisAngle(ZAXIS, HOLD - TIP).add(P.base);
+      const pourX = (i) => {
+        const f = this.folk[i], arm = f.cupArm.group.visible ? f.cupArm : f.mug;
+        const m = this.coach.group.worldToLocal(arm.group.localToWorld(f.mouthLocal.clone()));
+        return m.x - tipped.x - 2 * w;
+      };
+      x = xin;
+      if (on) {
+        if (T < SERVE0) { x = xin + (pourX(0) - xin) * smooth(POT_IN - 0.4, SERVE0, T); moving = T > POT_IN - 0.4; }
+        else if (T < end) {
+          const i = Math.min(this.folk.length - 1, Math.floor((T - SERVE0) / SERVE)), u = T - SERVE0 - i * SERVE;
+          const from = i ? pourX(i - 1) : pourX(0);
+          x = from + (pourX(i) - from) * smooth(0, 0.6, u);
+          moving = i > 0 && u < 0.6;
+          tilt = smooth(0.6, 0.85, u) * (1 - smooth(0.6 + POUR, 0.9 + POUR, u));
+        } else { const u = smooth(end, end + POT_OUT + 0.7, T), x0 = pourX(this.folk.length - 1); x = x0 + (xout - x0) * u; moving = u > 0 && u < 1; }
+      }
+      C.group.visible = see && on && T >= POT_IN - 0.4 && T < end + POT_OUT + 0.8;
+      C.group.position.x = x;
+      C.group.position.y = C.base.y + (moving ? Math.abs(Math.sin(t * 9)) * 3 * w : 0);
+      C.group.rotation.z = moving ? 0.035 * Math.sin(t * 9) : 0.008 * Math.sin(t * 1.3);
+      if (this.condArm) this.condArm.group.rotation.z = this.condArmRest + (moving ? 0.18 * Math.sin(t * 9 + 1) : 0.03 * Math.sin(t * 1.7));
+      // the pot: held up as he walks, tipped over the cup to pour
+      if (P) P.group.rotation.z = HOLD - TIP * tilt + (tilt > 0.9 ? 0.03 * Math.sin(t * 20) : 0);
     }
-    P.group.position.x = P.base.x + px;
-    P.group.rotation.z = -tilt;
-    P.group.visible = see && on && T >= POT_IN && T < end + POT_OUT;
-    // the travellers: a mug each once poured, sipped now and then
+    this.tilt = tilt;
+    // the travellers: holding out their cups; full once poured, sipped now and then
     this.folk.forEach((f, i) => {
-      const served = on && T >= SERVE0 + SERVE * i + 0.6 + POUR;
-      f.mug.group.visible = served; f.restL.group.visible = !served;
+      const served = on && T >= SERVE0 + SERVE * i + 0.6 + POUR * 0.8;
+      f.mug.group.visible = served; f.cupArm.group.visible = !served;
       const s = served ? Math.max(0, Math.sin((t + f.ph) * 1.8)) ** 3 : 0;   // up to the mouth, down again
       f.mug.group.rotation.z = 0.42 * s;
+      f.cupArm.group.rotation.z = 0.03 * Math.sin(t * 1.4 + f.ph);          // (held out, waiting)
       f.body.group.rotation.z = 0.01 * Math.sin(t * 0.9 + f.ph);
     });
+    this.pouring = on && T >= SERVE0 && T < end ? Math.min(this.folk.length - 1, Math.floor((T - SERVE0) / SERVE)) : -1;
   }
 
   // each frame: where the beat is, the sounds as it passes their moments, the steam and marshmallows
@@ -130,13 +160,25 @@ export class Cocoa {
       this.folk.forEach((f, i) => {
         const p0 = SERVE0 + SERVE * i + 0.6;
         if (passed(p0 + 0.1)) S.play('pour');
-        if (passed(p0 + POUR)) {
-          S.play('pop');
-          if (this.ride.hooks.sparkle) this.ride.hooks.sparkle(f.mug.group.localToWorld(this.mugLocal(f.mug)), 10);
-        }
+        if (passed(p0 + POUR * 0.8)) S.play('plip');          // (full)
       });
     }
     this.lastT = T == null ? -1 : T;
+    // the pour: cocoa from the spout down into the cup while the pot is tipped
+    const sm = this.stream;
+    sm.visible = false;
+    if (this.tilt > 0.6 && this.pouring >= 0 && this.spoutLocal && this.cond && this.cond.group.visible) {
+      const f = this.folk[this.pouring];
+      const a = this.pot.group.localToWorld(this.spoutLocal.clone());
+      const arm = f.cupArm.group.visible ? f.cupArm : f.mug;
+      const b = arm.group.localToWorld(f.mouthLocal.clone());
+      const len = a.distanceTo(b), w = this.st.wpp(a.z);
+      sm.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, Math.max(a.z, b.z) + 0.3);
+      sm.rotation.z = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+      sm.scale.set((5 + Math.sin(t * 30)) * w, len * 1.15, 1);
+      sm.renderOrder = this.pot.card.children[0].renderOrder + 0.01;
+      sm.visible = a.y - b.y > 6 * w;               // (the spout right at the rim: nothing to see falling)
+    }
     // steam off the served mugs: wisps rising, swaying, fading, again and again
     const w = this.wppC;
     for (const s of this.steam) {

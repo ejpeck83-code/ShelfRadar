@@ -49,7 +49,7 @@
   #goodnight button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
   body.goodnight #goodnight { opacity: 1; transform: translate(-50%, 0) rotate(-1.5deg); pointer-events: auto; }
   body.goodnight #buttons, body.goodnight #keys { opacity: .25; transition: opacity 6s ease; }
-  /* the ticket: comes up from below, bobs, a star is punched out of it, it flies off */
+  /* the ticket: comes up from below, bobs, jolts with each punch (the name, hole by hole), it flies off */
   #ticket { position: fixed; left: 50%; top: 52%; width: min(92vw, 580px, calc(50vh * 2.17)); aspect-ratio: 1000 / 460; z-index: 5; cursor: pointer;
             transform: translate(-50%, 120vh) rotate(8deg); transition: transform .9s cubic-bezier(.2,.9,.3,1.15); filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); touch-action: manipulation; }
   #ticket canvas { display: block; width: 100%; height: 100%; }
@@ -59,6 +59,12 @@
   #ticket.away { transform: translate(40vw, -130vh) rotate(-28deg); transition: transform .75s cubic-bezier(.6,0,.9,.4); }
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(1.2deg); } }
   @keyframes jolt { 0% { transform: scale(1); } 35% { transform: scale(.94) rotate(-1.5deg); } 100% { transform: scale(1); } }
+  .chad { position: fixed; z-index: 6; pointer-events: none; border-radius: 50%; background: #efe3c8; box-shadow: 0 1px 1px rgba(0,0,0,.35);
+          transition: transform 1s cubic-bezier(.4,0,1,1), opacity 1s ease-in; }
+  #whose { font: inherit; font-size: 14px; font-style: italic; color: var(--ink); background: transparent; border: 0; border-bottom: 1px dashed var(--twine);
+           width: 11em; text-align: center; padding: 2px 4px; margin-top: 2px; }
+  #whose::placeholder { color: rgba(43,36,31,.45); }
+  #whose:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .chip { position: fixed; z-index: 6; pointer-events: none; transition: transform 1.3s cubic-bezier(.5,0,1,1), opacity 1.3s ease-in; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
   @media (max-width: 720px) { #keys { display: none; } }
   @media (orientation: portrait) { #ticket { top: 36%; } }   /* up in the sky, clear of the travellers */
@@ -71,7 +77,8 @@
 <div id="vignette"></div>
 <div id="night"></div>
 <div id="curtain"></div>
-<div id="title" class="tag"><h1>North Pole Express</h1><p>a papercraft theatre</p></div>
+<div id="title" class="tag"><h1>North Pole Express</h1><p>a papercraft theatre</p>
+  <input id="whose" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="whose ticket? (a name)" aria-label="Whose ticket is it? The conductor punches the name into it"></div>
 <div id="ticket" role="button" aria-label="Punch the ticket to start the show"><canvas></canvas></div>
 <div id="caption" class="tag" role="status" aria-live="polite"></div>
 <div id="goodnight" class="tag" role="status" aria-live="polite"><h2>Goodnight</h2><p>the next train leaves tomorrow</p><button id="b-again" type="button">Ride again</button></div>

@@ -7,6 +7,7 @@
 #   np_pole      the striped North Pole marker close to the lens, as the caption says so
 # Writes layers_town/.
 import json, os
+import numpy as np
 from PIL import Image
 from comps import split
 from craftlib import Layout
@@ -168,7 +169,7 @@ santa_arm('N66_santa_stand_reach', 'reach', SR, SJ['stand']['L'], szs + 0.02, 'N
 santa_arm('N66_santa_stand_wave', 'wave', SR, SJ['stand']['R'], szs + 0.03, 'N66_santa_stand')
 sit = Image.open('parts/santa_sit_body.png')
 sw_, sh_ = sit.width * KS, sit.height * KS
-belt = B[1] + 0.47 * Bh
+belt = B[1] + 0.34 * Bh                                  # (high enough that his arms, the reins and the bell clear the side)
 TR = [B[0] + 0.56 * Bw - 0.42 * sw_, belt - 0.49 * sh_, 0, 0]
 TR[2], TR[3] = TR[0] + sw_, TR[1] + sh_
 N.piece('N66_santa_sit', sit, TR, sz - 1.2, SANTA_T, shadow_gap=6, shadow_parent=True, parent='N65_sleigh', pivot=[(TR[0] + TR[2]) / 2, TR[3]],
@@ -192,6 +193,31 @@ for i, (n, cx, h, z) in enumerate(TOYS):
     # (up on the bank: the near drifts would hide them)
     N.piece('N67_toy_' + n, img, at_h(img, cx, ground(z) - 10, h), z + i * 0.01, (0.9, 0.88, 0.92), shadow_gap=8, shadow_parent=True,
             santa={'toy': i})
+
+# ---- the surprise on the tundra: Santa's sleigh, far off, crossing the northern lights. The same
+#      pieces as the sleigh above (Santa sitting with the reins and his bell, the sack tied up behind
+#      him, the team out in front) glued into one small card; it flies in front of the far mountains
+#      (its shadow on them), behind the trees and the hills, and the ride flies it across
+#      (theatre/ride.js skyRide). It follows the camera, like the aurora. ----
+FLYBY = ['N65_caribou_1', 'N65_bells_1', 'N65_seatback', 'N66_sack_closed', 'N66_santa_sit', 'N66_santa_sit_reins', 'N66_santa_sit_bell',
+         'N65_runners', 'N65_sleigh', 'N65_lantern', 'N65_trace', 'N65_caribou_0', 'N65_bells_0', 'N65_rein']
+_e = {e['name']: e for e in N.L}
+_parts = sorted((_e[n] for n in FLYBY if n in _e), key=lambda e: (e['z'], FLYBY.index(e['name'])))
+_x0 = min(e['rect'][0] for e in _parts); _y0 = min(e['rect'][1] for e in _parts)
+_x1 = max(e['rect'][2] for e in _parts); _y1 = max(e['rect'][3] for e in _parts)
+comp = Image.new('RGBA', (int(_x1 - _x0) + 8, int(_y1 - _y0) + 8), (0, 0, 0, 0))
+for e in _parts:
+    im = Image.open(os.path.join(N.dir, e['img'])).convert('RGBA')
+    r = e['rect']
+    im = im.resize((max(1, round(r[2] - r[0])), max(1, round(r[3] - r[1]))), Image.LANCZOS)
+    t = np.array(e['tint'], np.float32) / np.array(SLEIGH_T, np.float32)   # (each piece's own tint, relative to the card's)
+    a = np.asarray(im).astype(np.float32); a[..., :3] *= t
+    comp.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (round(r[0] - _x0) + 4, round(r[1] - _y0) + 4))
+comp = comp.crop(comp.getchannel('A').getbbox())
+FW = 460                                                   # 460 frame px across, up in the sky (its path: ride.js)
+FH = FW * comp.height / comp.width
+N.piece('N68_sky_sleigh', comp, [960 - FW / 2, 300 - FH / 2, 960 + FW / 2, 300 + FH / 2], -600, SLEIGH_T, shadow_gap=30, shadow_parent=True,
+        row={'ax': 1, 'ay': 1, 'flyby': True}, pivot=[960, 300])
 
 N.glows({'lantern': [(0.45, 0.3, 0.95, 0.95)], 'house': None, 'bulbs': [(0.1, 0.12, 0.9, 0.78)],
          'workshop': [(0.142, 0.658, 0.281, 0.827), (0.721, 0.658, 0.85, 0.827), (0.433, 0.17, 0.569, 0.357)]},

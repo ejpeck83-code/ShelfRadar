@@ -86,6 +86,11 @@ export class Sfx {
     this.noise(t + 0.03, 0.14, 500, 0.7, 0.3, 'lowpass');
     this.tone(t + 0.09, 0.2, 'triangle', [[0, 1400], [0.2, 900]], 0.03);
   }
+  // the punch going through, hole after hole (n holes over the letter's few tenths of a second)
+  flurry(t, n = 16) {
+    const step = Math.max(0.014, 0.38 / n);
+    for (let i = 0; i < n; i++) this.noise(t + i * step, 0.012, 3400 + (i % 3) * 300, 6, 0.1);
+  }
   whoosh(t) { this.noise(t, 0.45, 1200, 0.5, 0.12); }
   // the coach's side folding: a card flap, a soft knock as it lands
   fold(t) { this.noise(t, 0.35, 700, 0.6, 0.1); this.tone(t + 0.5, 0.12, 'sine', [[0, 160], [0.1, 90]], 0.18); }

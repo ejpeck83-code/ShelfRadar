@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 
 const KINDS = [
-  [/^c_\w+_mug$|^p_child_\w+_mug$/, 'mug'], [/^c_pot$/, 'pot'], [/^c_(lady|gentleman|grandma)_/, 'grownup'],
+  [/^N68_/, 'sleigh'],                                     // (Santa flying over the tundra)
+  [/^c_\w+_(mug|cup)$|^p_child_\w+_mug$/, 'mug'], [/^c_pot$/, 'pot'], [/^c_(lady|gentleman|grandma)_/, 'grownup'],
   [/^coach_inside$/, 'lamp'], [/^coach_seats$/, 'snow'],
   [/^N67_toy_/, 'toy'], [/^N66_santa/, 'santa'], [/^N66_sack/, 'sleigh'],
   [/^N65_caribou/, 'team'], [/^N65_lantern/, 'lamp'], [/^N65_/, 'sleigh'],

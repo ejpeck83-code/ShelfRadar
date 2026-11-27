@@ -1,10 +1,12 @@
 // North Pole Express: the papercraft theatre. The whole ride, from the town's station to the North Pole.
 // The show starts when the ticket is punched (a tap); then a tap on anything on the stage makes it
 // answer (src/theatre/pokes.js). The bedtime ride (about three minutes) or the long way (all of it).
-// Controls: tap / Space / Enter = punch the ticket; W = whistle; C = camera; M = music.
+// Controls: tap / Space / Enter = punch the ticket (a letter a tap); W = whistle; C = camera; M = music.
 // URL hooks for pictures: ?still=1 (time stops after ?t seconds), ?t=<s>, ?view=stage|close,
 // ?r=<route cm> (jump along the line), ?at=town|boarding|arrived (the stations), ?hud=0,
-// ?ride=bedtime|long (a jump along the line means the long way unless this says otherwise).
+// ?ride=bedtime|long (a jump along the line means the long way unless this says otherwise),
+// ?cocoa=<s> and ?fly=<s> (a moment of the hot cocoa, of Santa's flight over the tundra).
+// For sharing: ?name=<name> (the name the conductor punches into the ticket).
 import * as THREE from 'three';
 import { Stage, HERO_POS, HERO_AIM, FOV, CAMZ } from './stage.js';
 import { Ride } from './ride.js';
@@ -12,7 +14,7 @@ import { Sound } from '../audio/audio.js';
 import { Sfx } from './sfx.js';
 import { Pokes } from './pokes.js';
 import { Ticket } from './ticket.js';
-import { COCOA_R } from './rideSim.js';
+import { COCOA_R, FLYBY_R } from './rideSim.js';
 
 const Q = new URLSearchParams(location.search);
 const still = Q.get('still') === '1';
@@ -71,7 +73,7 @@ const ride = new Ride(stage, sound, {
   artReady: () => artReady,                // (the train waits at the platform for the rest of the art)
   sparkle: (p, n) => pokes && pokes.burst(p, n, 1e6),
   onCut: () => pokes && pokes.clear(),
-  autoBoard: () => { if (ticket.state === 'up') ticket.punch(null); else if (ticket.state === 'away') ride.board(); },   // nobody's there: the conductor punches it
+  autoBoard: () => { if (ticket.state === 'up') ticket.finish(); else if (ticket.state === 'away') ride.board(); },   // nobody's there: the conductor punches it
 });
 // the ride: bedtime (about three minutes) or the long way; remembered on this device
 const RIDES = { bedtime: 'Ride: bedtime', long: 'Ride: the long way' };
@@ -84,6 +86,18 @@ function setRide(m, say) {
 $('b-ride').textContent = RIDES[ride.mode];
 // the ticket: punched, the show starts (the travellers board)
 const ticket = new Ticket(data.images[data.scene.meta.ui.ticket], () => begin(), sfx, reduced);
+// whose ticket: the name the conductor punches into it (from the link's ?name=, or typed on the title;
+// remembered on this device); no name, and he punches shapes
+const cleanName = (n) => (n || '').replace(/[^A-Za-z]/g, '').slice(0, 8);
+const startName = cleanName(Q.get('name') || store('npe.name') || '');
+ticket.setName(startName);
+$('whose').value = startName;
+$('whose').addEventListener('input', () => {
+  const n = cleanName($('whose').value);
+  if ($('whose').value !== n) $('whose').value = n;
+  store('npe.name', n);
+  if (!(ticket.state === 'up' && ticket.done > 0)) ticket.setName(n);   // (not halfway through punching a word)
+});
 function begin() {
   if (!started) { started = true; sound.duck(false); $('title').classList.add('gone'); }
   ride.board();
@@ -102,7 +116,7 @@ function tap(x, y) {
   try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari: no audio session */ }
   sound.init();
   keepAwake();
-  if (ride.state === 'title') { if (!ticket.punch(x, y) && ticket.state === 'away') begin(); return 'ticket'; }
+  if (ride.state === 'title') { if (!ticket.punch() && ticket.state === 'away') begin(); return 'ticket'; }   // (each tap: the next letter)
   if ($('curtain').classList.contains('down')) return null;
   return x == null ? null : pokes.tap(x, y);
 }
@@ -112,17 +126,25 @@ NPT.cocoaAt = (T) => {
   const d = T < 2.31 ? 16.5 * T - 2.7 * T * T : 23.7 + 4 * (T - 2.31);
   ride.jump(COCOA_R + d); ride.sim.cocoaT = T; ride.sim.v = T < 2.31 ? 16.5 - 5.4 * T : 4;
 };
+// pictures: a moment of Santa's flight over the tundra (route cm into it, from the ride's own run)
+NPT.flyAt = (T) => {
+  const D = [[0, 0], [1, 24], [2, 41], [3, 53], [7, 101], [8, 115], [9, 131]];
+  let d = 131;
+  for (let i = 1; i < D.length; i++) if (T <= D[i][0]) { const [a, da] = D[i - 1], [b, db] = D[i]; d = da + ((T - a) / (b - a)) * (db - da); break; }
+  ride.jump(FLYBY_R + d); ride.sim.flyT = T; ride.sim.v = T < 2 ? 31 - 9 * T : 12;
+};
 function act() { if (ride.state === 'title') tap(null, null); else if (ride.state !== 'goodnight') { sound.init(); ride.whistle(); } }
 NPT.rideAgain = () => ride.rideAgain();
 function cycleView() { view = (view + 1) % VIEWS.length; $('b-cam').textContent = 'Camera: ' + VIEWS[view]; }
 window.addEventListener('keydown', (e) => {
+  if (e.target && e.target.tagName === 'INPUT') return;           // (typing a name)
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(); }
   else if (e.code === 'KeyW') { sound.init(); ride.whistle(); }
   else if (e.code === 'KeyC') cycleView();
   else if (e.code === 'KeyM') { sound.init(); sound.toggleMusic(); }
 });
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest && e.target.closest('#buttons, #goodnight')) return;
+  if (e.target.closest && e.target.closest('#buttons, #goodnight, #whose')) return;
   if (e.isPrimary === false && e.pointerType === 'mouse') return;
   tap(e.clientX, e.clientY);
 });
@@ -234,10 +256,11 @@ function label() {                       // 'All aboard' only while there is a t
   else if (at === 'boarding') ride.jump(0, 'wait');
   else if (r != null) ride.jump(Number(r));
   if (Q.get('cocoa') != null) NPT.cocoaAt(Number(Q.get('cocoa')));   // pictures: a moment of the hot cocoa
+  if (Q.get('fly') != null) NPT.flyAt(Number(Q.get('fly')));          // pictures: a moment of Santa's flight
   const t0 = Number(Q.get('t') || 0);
   for (let s = 0; s < t0; s += 1 / 30) tick(1 / 30);   // pictures: run the ride (and the camera) to time t
   $('b-cam').textContent = 'Camera: ' + VIEWS[view];
   loaded = true;
-  $('title').querySelector('p').textContent = 'punch your ticket';
+  $('title').querySelector('p').textContent = 'tap to punch your ticket';
   requestAnimationFrame(frame);
 })();

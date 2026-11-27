@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Pole Express</title>
+<meta name="description" content="A papercraft steam-train ride to the North Pole, for little ones to watch and tap.">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #141a33; color: #f4efe4;
+         font: 18px/1.5 Georgia, 'Times New Roman', serif; text-align: center; padding: 0 16px; }
+  a { color: #ffd27a; }
+</style>
+<script>
+  // the theatre lives in crafted/dist/; pass the link's ?name= (and anything else) along
+  location.replace('crafted/dist/theatre.html' + location.search + location.hash);
+</script>
+</head>
+<body>
+<p>All aboard! <a href="crafted/dist/theatre.html">Open the North Pole Express</a></p>
+</body>
+</html>

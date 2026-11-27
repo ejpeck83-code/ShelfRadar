@@ -6,6 +6,8 @@
 //     of the line, then the curtain;
 //   goodnight: on the bedtime ride (endHere, set by the ride) the show ends at the North Pole: after
 //     the sleigh has flown, 'goodnight' instead of the curtain and the next train;
+//   Santa flies over: coming off the lake under the northern lights the train eases right down while
+//     Santa's sleigh crosses the sky (src/theatre/ride.js skyRide), flyT is the time into it;
 //   hot cocoa: in the forest the train slows right down for a while (the coach's side folds open
 //     and the travellers are served; src/theatre/cocoa.js), cocoaT is the time into it.
 import { Sim } from '../game/sim.js';
@@ -15,6 +17,7 @@ export const CARIBOU_R = R.TUNDRA + 520;    // where the loco stops for the herd
 export const CROSS_HOLD = 9;                // seconds the herd takes to cross
 export const CELEBRATE_AT = 5.5;            // seconds after arriving: the town celebrates
 export const FINALE = 28;                   // seconds after arriving: the curtain (after Santa's sleigh has flown)
+export const FLYBY_R = R.TUNDRA - 15, FLYBY_LEN = 9, FLYBY_V = 12;   // Santa flies over: where, how long, how slow
 export const COCOA_R = 700, COCOA_LEN = 17.4, COCOA_V = 4;   // hot cocoa in the coach: where, how long, how slow
 const BRAKE = 5;                            // cm/s^2, stopping for the herd
 
@@ -24,6 +27,7 @@ export class RideSim extends Sim {
     this.crossed = false;
     this.waitT = 0;
     this.cocoaT = null;
+    this.flyT = null;
   }
 
   jump(r) {
@@ -32,6 +36,8 @@ export class RideSim extends Sim {
     this.waitT = 0;
     this.cocoaT = null;
     if (r > COCOA_R) this.done.add('cocoa');
+    this.flyT = null;
+    if (r > FLYBY_R) this.done.add('flyby');
   }
 
   step(dt) {
@@ -52,6 +58,12 @@ export class RideSim extends Sim {
       this.cocoaT += dt;
       if (this.cocoaT < COCOA_LEN - 2.5 && this.state === 'run') this.v = Math.max(COCOA_V, this.v - 8.1 * dt);
       if (this.cocoaT > COCOA_LEN) this.cocoaT = null;
+    }
+    if (this.state === 'run' && this.r >= FLYBY_R && !this.done.has('flyby')) { this.fire('flyby'); this.flyT = 0; }
+    if (this.flyT != null) {                 // ease right down to watch Santa go over (and back up to speed after)
+      this.flyT += dt;
+      if (this.flyT < FLYBY_LEN - 2 && this.state === 'run') this.v = Math.max(FLYBY_V, this.v - 10 * dt);
+      if (this.flyT > FLYBY_LEN) this.flyT = null;
     }
     if (this.state !== 'run' || this.crossed) return;
     const toGo = CARIBOU_R - this.r;

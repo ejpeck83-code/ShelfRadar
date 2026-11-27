@@ -103,26 +103,48 @@ def build(cimg, co, webp, by):
             ax, ay = at[0] - pin[0] * k, at[1] - pin[1] * k
             piece(n, img, R(ax, ay, ax + w, ay + h), zz, thick=1, relief=0.5, pivot=F(*at), parent=name, cocoa={'role': role, 'who': who, 'hidden': hidden})
         mug = Image.open('parts/cocoa_%s_mug.png' % who).convert('RGBA')
+        cup = Image.open('parts/cocoa_%s_cup.png' % who).convert('RGBA')     # (the same mug, empty: cupcut.py)
         rest = Image.open('parts/cocoa_%s_rest.png' % who).convert('RGBA')
-        restL = ImageOps.mirror(rest)
         rp = rig[who]['rest_pin']
         arm('c_%s_rest' % who, rest, rp, sR, z + 0.02, 'rest')
-        arm('c_%s_restL' % who, restL, (rest.width - rp[0], rp[1]), sL, z + 0.03, 'restL')
-        arm('c_%s_mug' % who, mug, rig[who]['mug_pin'], sL, z + 0.04, 'mug', hidden=True)
+        arm('c_%s_cup' % who, cup, rig[who]['mug_pin'], sL, z + 0.03, 'cup')               # holding out an empty cup
+        arm('c_%s_mug' % who, mug, rig[who]['mug_pin'], sL, z + 0.04, 'mug', hidden=True)  # ... filled
+        cm = rig[who]['cup_mouth']
+        cup_mouth = F(sL[0] + (cm[0] - rig[who]['mug_pin'][0]) * k, sL[1] + (cm[1] - rig[who]['mug_pin'][1]) * k)
         # the mug's cocoa, for the marshmallows: the mug is the right part of the arm picture, its top
         # a little below the steam's feathered top
         mx = sL[0] + (mug.width * 0.78 - rig[who]['mug_pin'][0]) * k
         my = sL[1] + (mug.height * 0.42 - rig[who]['mug_pin'][1]) * k
-        meta['folk'].append({'who': who, 'mug': F(mx, my), 'shoulder': F(*sL), 'x': F(x0 + (x1 - x0) * u, 0)[0]})
-    # the conductor's arm with the pot: it reaches in along the bench at mug height (the ride moves it)
+        meta['folk'].append({'who': who, 'mug': F(mx, my), 'mouth': cup_mouth, 'shoulder': F(*sL), 'x': F(x0 + (x1 - x0) * u, 0)[0]})
+    # the conductor: walking the aisle in front of the bench with the cocoa pot (his own puppet from the
+    # station, the pot arm pinned at his shoulder stud), his head under the roof, his feet below the floor
+    # line. He's laid out where he pours for the first of them; the ride walks him in, along and out.
+    PJ = json.load(open('parts/puppets.json'))['conductor']
+    cb = Image.open('parts/conductor_body.png').convert('RGBA')
+    kc = 440 / cb.height                                         # coach px per conductor-sheet px
     pot = Image.open('parts/cocoa_pot_arm.png').convert('RGBA')
-    pp = rig['pot']['pin']
-    py = meta['folk'][0]['shoulder'][1] - 30
-    at = (x0 - 40, (py - cy0) / cs)
-    pw, ph = pot.width * k, pot.height * k
-    piece('c_pot', pot, R(at[0] - pp[0] * k, at[1] - pp[1] * k, at[0] - pp[0] * k + pw, at[1] - pp[1] * k + ph), Z - 4, thick=1, relief=0.5,
-          pivot=F(*at), cocoa={'role': 'pot'})
-    meta['pot'] = {'pin': F(*at), 'spout': F(at[0] + (pot.width - 12 - pp[0]) * k, at[1] + (70 - pp[1]) * k)}
+    pp, kp = rig['pot']['pin'], kc * 1.12                        # (the pot arm's sleeve as thick as his own)
+    spout = ((pot.width - 12 - pp[0]) * kp, (70 - pp[1]) * kp)   # the spout, from the pin
+    ey = PJ['eyelets']['R']
+    first = meta['folk'][0]['mouth']
+    mx0 = (first[0] - cx0) / cs                                  # the first cup's mouth, coach px
+    bx = mx0 - spout[0] - ey[0] * kc - 14                        # body's left edge: the spout just short of the cup
+    by1 = y1 + 40
+    bwid, bhgt = cb.width * kc, cb.height * kc
+    BR = R(bx, by1 - bhgt, bx + bwid, by1)
+    piece('c_conductor', cb, BR, Z - 2.6, thick=1, relief=0.5, pivot=F(bx + bwid / 2, by1), cocoa={'role': 'conductor'})
+    sx, sy = bx + ey[0] * kc, by1 - bhgt + ey[1] * kc
+    piece('c_pot', pot, R(sx - pp[0] * kp, sy - pp[1] * kp, sx - pp[0] * kp + pot.width * kp, sy - pp[1] * kp + pot.height * kp), Z - 2.5, thick=1,
+          relief=0.5, pivot=F(sx, sy), parent='c_conductor', cocoa={'role': 'pot'})
+    al = Image.open('parts/conductor_arm_L.png').convert('RGBA')
+    lp, le = PJ['arms']['L']['pin'], PJ['eyelets']['L']
+    lx, ly = bx + le[0] * kc, by1 - bhgt + le[1] * kc
+    piece('c_conductor_arm', al, R(lx - lp[0] * kc, ly - lp[1] * kc, lx - lp[0] * kc + al.width * kc, ly - lp[1] * kc + al.height * kc), Z - 2.55,
+          thick=1, relief=0.5, pivot=F(lx, ly), parent='c_conductor', cocoa={'role': 'conductor_arm'})
+    meta['pot'] = {'pin': F(sx, sy), 'spout': F(sx + spout[0], sy + spout[1])}
+    # where he stands to pour for each of them (frame px along from where he's laid out), and in and out
+    meta['walk'] = {'pour': [(f['mouth'][0] - first[0]) for f in meta['folk']],
+                    'in': ((x0 - 30) - (bx + bwid)) * cs, 'out': ((x1 + 30) - bx) * cs}
     meta['k_frame'] = k * cs                                  # frame px per sheet px
 
     # the North Pole children: a mug each, for the celebration (pinned where their right arm is)
