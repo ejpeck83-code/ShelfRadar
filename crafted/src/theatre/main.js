@@ -14,6 +14,7 @@ import { Sound } from '../audio/audio.js';
 import { Sfx } from './sfx.js';
 import { Pokes } from './pokes.js';
 import { Ticket } from './ticket.js';
+import { SpiralView } from './spiral.js';
 import { COCOA_R, FLYBY_R } from './rideSim.js';
 
 const Q = new URLSearchParams(location.search);
@@ -45,6 +46,13 @@ function goodnight(on) {
   else { sound.duck(false); keepAwake(); }
 }
 let quickT = 0;
+// the spiral climb's wide shot, drawn over the curtain while the ride holds (null: put it away)
+let spiralView = null;
+function spiralShot(t) {
+  if (!spiralView && data.scene.meta.ui.spiral) spiralView = new SpiralView($('spiralview'), data.scene.meta.ui.spiral, data.images);
+  if (!spiralView) return;
+  if (t == null) spiralView.show(false); else { spiralView.show(true); spiralView.draw(t); }
+}
 function page(on) {                       // the bedtime ride's page turn: a quick dip of the curtain
   const c = $('curtain'); clearTimeout(quickT);
   c.classList.add('quick'); c.classList.toggle('down', on);
@@ -73,6 +81,7 @@ const ride = new Ride(stage, sound, {
   artReady: () => artReady,                // (the train waits at the platform for the rest of the art)
   sparkle: (p, n) => pokes && pokes.burst(p, n, 1e6),
   onCut: () => pokes && pokes.clear(),
+  spiral: (t) => spiralShot(t),
   autoBoard: () => { if (ticket.state === 'up') ticket.finish(); else if (ticket.state === 'away') ride.board(); },   // nobody's there: the conductor punches it
 });
 // the ride: bedtime (about three minutes) or the long way; remembered on this device

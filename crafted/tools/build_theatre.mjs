@@ -26,7 +26,7 @@ const { R } = await import(join(root, 'src/world/route.js'));
 const at = (v) => (Array.isArray(v) ? R[v[0]] + v[1] : typeof v === 'string' ? R[v] : v);
 const EARLY_R = 520;
 const setR = Object.fromEntries(Object.entries(scene.meta.sets).map(([k, v]) => [k, at(v)]));
-const early = new Set([...scene.meta.puffs, ...Object.values(scene.meta.fx).flat(), ...Object.values(scene.meta.ui)]);
+const early = new Set([...scene.meta.puffs, ...Object.values(scene.meta.fx).flat(), ...Object.values(scene.meta.ui).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v).filter((x) => typeof x === 'string' && x.endsWith('.webp'))))]);
 for (const p of scene.pieces) {
   const e = p.set ? setR[p.set] < EARLY_R : p.car ? !(p.cocoa && !['side', 'back'].includes(p.cocoa.role))
     : p.row ? (p.row.from == null || at(p.row.from) < EARLY_R) && !p.row.fly && !p.row.flyby && !p.row.peek : true;

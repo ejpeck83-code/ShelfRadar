@@ -17,7 +17,7 @@ export const CARIBOU_R = R.TUNDRA + 520;    // where the loco stops for the herd
 export const CROSS_HOLD = 9;                // seconds the herd takes to cross
 export const CELEBRATE_AT = 5.5;            // seconds after arriving: the town celebrates
 export const FINALE = 28;                   // seconds after arriving: the curtain (after Santa's sleigh has flown)
-export const FLYBY_R = R.TUNDRA - 15, FLYBY_LEN = 9, FLYBY_V = 12;   // Santa flies over: where, how long, how slow
+export const FLYBY_R = R.TUNDRA + 112, FLYBY_LEN = 9, FLYBY_V = 12;   // Santa flies over: where, how long, how slow
 export const COCOA_R = 700, COCOA_LEN = 17.4, COCOA_V = 4;   // hot cocoa in the coach: where, how long, how slow
 const BRAKE = 5;                            // cm/s^2, stopping for the herd
 

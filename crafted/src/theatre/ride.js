@@ -12,6 +12,8 @@ import { RideSim, CARIBOU_R, CELEBRATE_AT, COCOA_R, FLYBY_LEN } from './rideSim.
 import { Cocoa } from './cocoa.js';
 import { Finale } from './finale.js';
 import { Floor } from './floor.js';
+import { SPIRAL_LEN } from './spiral.js';
+const SPIRAL_AT = 3702, BRIDGE_AT = 3714;   // off the lake: the wide shot of the spiral climb, then the high bridge
 import { COCOA_TUNE } from '../audio/cocoa_tune.js';
 import { R, railTop, skidAt, actAt } from '../world/route.js';
 
@@ -31,7 +33,7 @@ const DOOR_PX = 330;                      // the coach's door on the frame
 // coming down over the camp; a page turn to the North Pole and the celebration. (The long way: all
 // of it, six and a quarter minutes.) Each cut: from route cm `at`, the curtain dips, the train is
 // set down at `to`, the curtain lifts.
-export const CUTS = [{ at: 960, to: 2205 }, { at: 2410, to: 2716 }, { at: 3960, to: 4660 }];   // (the last before the herd is called)
+export const CUTS = [{ at: 960, to: 2205 }, { at: 2410, to: 2716 }, { at: 3966, to: 4660 }];   // (the last before the herd is called)
 const PAGE_DOWN = 0.4, PAGE_UP = 0.75;     // seconds into a cut: the train moves in the dark, the curtain lifts
 
 function rng(seed) {
@@ -170,7 +172,7 @@ export class Ride {
     this.startles = [['F27_owl', 'fly'], ['F25_rabbit', 'hop']].map(([name, how]) => ({ n: st.nodes.get(name), how, t0: null, done: false })).filter((s) => s.n);
     // the stage floor behind the line, but where the ground is cut away: the creeks' gorges (route.js
     // CREEKS, the corkscrew over the second), the drop off the crest down to the lake, the lake
-    this.floor = new Floor(this, st, [[805, 955, -230], [R.EDGE - 10, R.ICE_END + 30]]);
+    this.floor = new Floor(this, st, [[805, 955, -230], [3725, 3815, -232], [R.EDGE - 10, R.ICE_END + 30]]);
     for (const row of st.rows) {
       const F = row.L.row && row.L.row.fly;
       if (!F || row.child) continue;
@@ -265,7 +267,8 @@ export class Ride {
 
   // back to the town: the travellers on the platform, everyone at rest
   reset() {
-    this.peekSpot = null; this.found = false;
+    this.peekSpot = null; this.found = false; this.saidSpiral = false; this.saidBridge = false; this.spiralT = 0;
+    if (this.hooks.spiral) this.hooks.spiral(null);
     for (const s of this.startles || []) { s.t0 = null; s.done = false; s.cue = false; s.said = false; s.n.group.visible = true; s.n.group.position.copy(s.n.base); s.n.group.scale.set(1, 1, 1); }
     for (const n of this.travellers) { n.group.visible = true; n.group.position.copy(n.base); n.group.rotation.z = 0; }
     this.excite = 0.3; this.gesture = 0; this.wave = 0; this.near = 0; this.tExcite = 0.25;
@@ -301,6 +304,8 @@ export class Ride {
   passed(r) {
     if (this.twist && this.twist.r0 - 30 < r) this.saidCork = true;
     if (r > 900) this.saidCreek = true;
+    if (r > SPIRAL_AT + 5) this.saidSpiral = true;
+    if (r > BRIDGE_AT + 20) this.saidBridge = true;
     if (this.tunnel && this.tunnel.r0 - 70 < r) this.saidTunnel = true;
   }
 
@@ -430,7 +435,19 @@ export class Ride {
     if (sim.state === 'title' && this.hooks.started && this.hooks.started() && sim.t > AUTO_BOARD) {
       if (this.hooks.autoBoard) this.hooks.autoBoard(); else sim.board();   // (the page punches the ticket first)
     }
-    sim.step(dt);
+    // the spiral climb's wide shot (src/theatre/spiral.js): the curtain dips, the shot plays over it
+    // while the train waits, the curtain lifts on the train rolling out onto the high bridge
+    if (!this.spiralT && !this.saidSpiral && sim.state === 'run' && sim.r >= SPIRAL_AT && sim.r < SPIRAL_AT + 40) {
+      this.saidSpiral = true; this.spiralT = 1e-4;
+      if (this.hooks.page) this.hooks.page(true);
+      setTimeout(() => this.hooks.caption && this.hooks.caption('Up and round the mountain!'), 700);
+    }
+    if (this.spiralT) {
+      this.spiralT += dt;
+      if (this.hooks.spiral) this.hooks.spiral(this.spiralT);
+      if (this.spiralT > SPIRAL_LEN) { this.spiralT = 0; if (this.hooks.spiral) this.hooks.spiral(null); if (this.hooks.page) this.hooks.page(false); }
+    } else sim.step(dt);
+    if (sim.state === 'run' && sim.r > BRIDGE_AT && sim.r < BRIDGE_AT + 60 && !this.saidBridge) { this.saidBridge = true; if (this.hooks.caption) this.hooks.caption('Over the high bridge!'); }
     this.pageTurn(dt);
     const moving = sim.v > 0.05;
     const prev = this.dist;
@@ -768,7 +785,7 @@ export class Ride {
     // over the creeks the camera dips to look down into them
     const bump = (c, half) => smooth(c - half - 70, c - half + 10, sim.r) * (1 - smooth(c + half - 10, c + half + 70, sim.r));
     const PL = this.st.data.meta.plunge, pc = PL ? (PL[0] + PL[1]) / 2 : 0, ph = PL ? (PL[1] - PL[0]) / 2 : 0;
-    const dip = sim.state === 'run' ? 80 * bump(880, 46) + 60 * bump(1250, 70) + (PL ? 90 * bump(pc, ph) : 0) : 0;   // look down into the creeks and the gorge
+    const dip = sim.state === 'run' ? 80 * bump(880, 46) + 45 * bump(3758, 60) + (PL ? 90 * bump(pc, ph) : 0) : 0;   // look down into the creek, the high bridge's gorge and the plunge gorge
     this.camY = this.camY == null ? dy - dip : ease(this.camY, dy - dip, Math.min(1, dt * 2.4));
     const w = this.wppT;
     let focus;
