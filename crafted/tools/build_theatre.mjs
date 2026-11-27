@@ -29,7 +29,7 @@ const setR = Object.fromEntries(Object.entries(scene.meta.sets).map(([k, v]) => 
 const early = new Set([...scene.meta.puffs, ...Object.values(scene.meta.fx).flat(), ...Object.values(scene.meta.ui)]);
 for (const p of scene.pieces) {
   const e = p.set ? setR[p.set] < EARLY_R : p.car ? !(p.cocoa && !['side', 'back'].includes(p.cocoa.role))
-    : p.row ? (p.row.from == null || at(p.row.from) < EARLY_R) && !p.row.fly && !p.row.flyby : true;
+    : p.row ? (p.row.from == null || at(p.row.from) < EARLY_R) && !p.row.fly && !p.row.flyby && !p.row.peek : true;
   if (e) early.add(p.img);
 }
 const imgsEarly = {}, imgsLate = {};

@@ -203,27 +203,36 @@ for i, (n, cx, h, z) in enumerate(TOYS):
 FLYBY = ['N65_caribou_1', 'N65_bells_1', 'N65_seatback', 'elf', 'N65_runners', 'N65_sleigh', 'N65_lantern', 'N65_trace', 'N65_caribou_0',
          'N65_bells_0', 'N65_rein']
 _e = {e['name']: e for e in N.L}
-_elf = Image.open('cut/elf_jolly.png')
-_eh = (TR[3] - TR[1]) * 0.98                                   # the elf in Santa's seat, sat down behind the sleigh's side
-_ew = _eh * _elf.width / _elf.height
-_ecx = (TR[0] + TR[2]) / 2
-_e['elf'] = {'name': 'elf', 'img': None, 'im': _elf, 'rect': [_ecx - _ew / 2, belt + 0.46 * Bh - _eh, _ecx + _ew / 2, belt + 0.46 * Bh], 'z': sz - 1.2, 'tint': list(SANTA_T)}
-_parts = sorted((_e[n] for n in FLYBY if n in _e), key=lambda e: (e['z'], FLYBY.index(e['name'])))
-_x0 = min(e['rect'][0] for e in _parts); _y0 = min(e['rect'][1] for e in _parts)
-_x1 = max(e['rect'][2] for e in _parts); _y1 = max(e['rect'][3] for e in _parts)
-comp = Image.new('RGBA', (int(_x1 - _x0) + 8, int(_y1 - _y0) + 8), (0, 0, 0, 0))
-for e in _parts:
-    im = (e['im'] if e.get('im') else Image.open(os.path.join(N.dir, e['img']))).convert('RGBA')
-    r = e['rect']
-    im = im.resize((max(1, round(r[2] - r[0])), max(1, round(r[3] - r[1]))), Image.LANCZOS)
-    t = np.array(e['tint'], np.float32) / np.array(SLEIGH_T, np.float32)   # (each piece's own tint, relative to the card's)
-    a = np.asarray(im).astype(np.float32); a[..., :3] *= t
-    comp.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (round(r[0] - _x0) + 4, round(r[1] - _y0) + 4))
-comp = comp.crop(comp.getchannel('A').getbbox())
 FW = 460                                                   # 460 frame px across, up in the sky (its path: ride.js)
-FH = FW * comp.height / comp.width
-N.piece('N68_sky_sleigh', comp, [960 - FW / 2, 300 - FH / 2, 960 + FW / 2, 300 + FH / 2], -600, SLEIGH_T, shadow_gap=30, shadow_parent=True,
-        row={'ax': 1, 'ay': 1, 'flyby': True}, pivot=[960, 300])
+for _who in ('elf_jolly', 'elf_wink', 'elf_girl', 'elf_dreamy'):   # a different elf at the reins each ride
+    _elf = Image.open('cut/%s.png' % _who)
+    _eh = (TR[3] - TR[1]) * 0.98                               # in Santa's seat, sat down behind the sleigh's side
+    _ew = _eh * _elf.width / _elf.height
+    _ecx = (TR[0] + TR[2]) / 2
+    _e['elf'] = {'name': 'elf', 'im': _elf, 'rect': [_ecx - _ew / 2, belt + 0.46 * Bh - _eh, _ecx + _ew / 2, belt + 0.46 * Bh], 'z': sz - 1.2, 'tint': list(SANTA_T)}
+    _parts = sorted((_e[n] for n in FLYBY if n in _e), key=lambda e: (e['z'], FLYBY.index(e['name'])))
+    _x0 = min(e['rect'][0] for e in _parts); _y0 = min(e['rect'][1] for e in _parts)
+    _x1 = max(e['rect'][2] for e in _parts); _y1 = max(e['rect'][3] for e in _parts)
+    comp = Image.new('RGBA', (int(_x1 - _x0) + 8, int(_y1 - _y0) + 8), (0, 0, 0, 0))
+    for e in _parts:
+        im = (e['im'] if e.get('im') else Image.open(os.path.join(N.dir, e['img']))).convert('RGBA')
+        r = e['rect']
+        im = im.resize((max(1, round(r[2] - r[0])), max(1, round(r[3] - r[1]))), Image.LANCZOS)
+        t = np.array(e['tint'], np.float32) / np.array(SLEIGH_T, np.float32)   # (each piece's own tint, relative to the card's)
+        a = np.asarray(im).astype(np.float32); a[..., :3] *= t
+        comp.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (round(r[0] - _x0) + 4, round(r[1] - _y0) + 4))
+    comp = comp.crop(comp.getchannel('A').getbbox())
+    FH = FW * comp.height / comp.width
+    N.piece('N68_sky_sleigh_' + _who[4:], comp, [960 - FW / 2, 300 - FH / 2, 960 + FW / 2, 300 + FH / 2], -600, SLEIGH_T, shadow_gap=30, shadow_parent=True,
+            row={'ax': 1, 'ay': 1, 'flyby': True}, pivot=[960, 300])
+
+# ---- the hidden elf: each ride he hides behind a different tree in the forest, peeking out now and
+#      then; a tap finds him (theatre/ride.js peekElf). Laid out at the frame's middle; the ride puts
+#      him behind a tree of the forest's F21_fir row ----
+_pk = Image.open('cut/elf_wink.png')
+_ph = 150
+N.piece('N69_peek_elf', _pk, at_h(_pk, 960, ground(-196) + 6, _ph), -196, (0.86, 0.84, 0.92), shadow_gap=10, shadow_parent=True,
+        row={'peek': True}, pivot=[960, ground(-196) + 6])
 
 N.glows({'lantern': [(0.45, 0.3, 0.95, 0.95)], 'house': None, 'bulbs': [(0.1, 0.12, 0.9, 0.78)],
          'workshop': [(0.142, 0.658, 0.281, 0.827), (0.721, 0.658, 0.85, 0.827), (0.433, 0.17, 0.569, 0.357)]},

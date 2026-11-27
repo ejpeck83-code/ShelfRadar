@@ -48,7 +48,13 @@ like `.../?name=Nolan` hands a friend's toddler a ticket with their own name on 
 - The test flight (both rides): coming off the lake under the northern lights, the train eases right
   down, and an elf takes Santa's sleigh out for a spin: it rises from behind the trees, wobbling, glides
   over the train, loops the loop ("Loop-the-loop!"), and dashes off; bells, a glitter trail, the train
-  whistles. When the train gets in, the sleigh is parked under the giant tree for Santa. Tap it.
+  whistles. When the train gets in, the sleigh is parked under the giant tree for Santa. Tap it. A
+  different elf takes it up each ride.
+- Find the elf (both rides): somewhere in the first stretch of the forest an elf hides behind a fir,
+  a different one each ride, peeking round it now and then. Tap him: "You found the elf!", and he
+  hops out and waves.
+- The whistle startles the animals: the train whistles as it comes up on the glade and the rabbit
+  bolts (both rides); on the long way the owl flies off over the trees. A tap's toot does it too.
 - Hot cocoa (both rides): in the forest the train slows right down, the camera comes in close on the
   coach, and its side folds down like a pop-up book. Inside, the travellers sit on their bench under
   the lamps holding empty cups; the conductor walks along the aisle with the pot, stops at each of them

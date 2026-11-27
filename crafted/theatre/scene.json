@@ -14085,8 +14085,8 @@
    "set": "np_finale"
   },
   {
-   "name": "N68_sky_sleigh",
-   "img": "N68_sky_sleigh.webp",
+   "name": "N68_sky_sleigh_jolly",
+   "img": "N68_sky_sleigh_jolly.webp",
    "rect": [
     730.0,
     198.1524926686217,
@@ -14110,8 +14110,8 @@
    ]
   },
   {
-   "name": "N68_sky_sleigh_shadow",
-   "img": "N68_sky_sleigh_shadow.webp",
+   "name": "N68_sky_sleigh_jolly_shadow",
+   "img": "N68_sky_sleigh_jolly_shadow.webp",
    "rect": [
     726.7653958944281,
     197.71788856304985,
@@ -14131,7 +14131,199 @@
     "ay": 1,
     "flyby": true
    },
-   "parent": "N68_sky_sleigh"
+   "parent": "N68_sky_sleigh_jolly"
+  },
+  {
+   "name": "N68_sky_sleigh_wink",
+   "img": "N68_sky_sleigh_wink.webp",
+   "rect": [
+    730.0,
+    198.1524926686217,
+    1190.0,
+    401.8475073313783
+   ],
+   "z": -600,
+   "tint": [
+    0.86,
+    0.84,
+    0.92
+   ],
+   "row": {
+    "ax": 1,
+    "ay": 1,
+    "flyby": true
+   },
+   "pivot": [
+    960,
+    300
+   ]
+  },
+  {
+   "name": "N68_sky_sleigh_wink_shadow",
+   "img": "N68_sky_sleigh_wink_shadow.webp",
+   "rect": [
+    726.7653958944281,
+    197.71788856304985,
+    1227.2346041055719,
+    441.8821114369502
+   ],
+   "z": -630,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.566,
+   "shadow": true,
+   "row": {
+    "ax": 1,
+    "ay": 1,
+    "flyby": true
+   },
+   "parent": "N68_sky_sleigh_wink"
+  },
+  {
+   "name": "N68_sky_sleigh_girl",
+   "img": "N68_sky_sleigh_girl.webp",
+   "rect": [
+    730.0,
+    198.1524926686217,
+    1190.0,
+    401.8475073313783
+   ],
+   "z": -600,
+   "tint": [
+    0.86,
+    0.84,
+    0.92
+   ],
+   "row": {
+    "ax": 1,
+    "ay": 1,
+    "flyby": true
+   },
+   "pivot": [
+    960,
+    300
+   ]
+  },
+  {
+   "name": "N68_sky_sleigh_girl_shadow",
+   "img": "N68_sky_sleigh_girl_shadow.webp",
+   "rect": [
+    726.7653958944281,
+    197.71788856304985,
+    1227.2346041055719,
+    441.8821114369502
+   ],
+   "z": -630,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.566,
+   "shadow": true,
+   "row": {
+    "ax": 1,
+    "ay": 1,
+    "flyby": true
+   },
+   "parent": "N68_sky_sleigh_girl"
+  },
+  {
+   "name": "N68_sky_sleigh_dreamy",
+   "img": "N68_sky_sleigh_dreamy.webp",
+   "rect": [
+    730.0,
+    198.1524926686217,
+    1190.0,
+    401.8475073313783
+   ],
+   "z": -600,
+   "tint": [
+    0.86,
+    0.84,
+    0.92
+   ],
+   "row": {
+    "ax": 1,
+    "ay": 1,
+    "flyby": true
+   },
+   "pivot": [
+    960,
+    300
+   ]
+  },
+  {
+   "name": "N68_sky_sleigh_dreamy_shadow",
+   "img": "N68_sky_sleigh_dreamy_shadow.webp",
+   "rect": [
+    726.7653958944281,
+    197.71788856304985,
+    1227.2346041055719,
+    441.8821114369502
+   ],
+   "z": -630,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.566,
+   "shadow": true,
+   "row": {
+    "ax": 1,
+    "ay": 1,
+    "flyby": true
+   },
+   "parent": "N68_sky_sleigh_dreamy"
+  },
+  {
+   "name": "N69_peek_elf",
+   "img": "N69_peek_elf.webp",
+   "rect": [
+    898.0794701986755,
+    727.6566265060242,
+    1021.9205298013245,
+    877.6566265060242
+   ],
+   "z": -196,
+   "tint": [
+    0.86,
+    0.84,
+    0.92
+   ],
+   "row": {
+    "peek": true
+   },
+   "pivot": [
+    960,
+    877.6566265060242
+   ]
+  },
+  {
+   "name": "N69_peek_elf_shadow",
+   "img": "N69_peek_elf_shadow.webp",
+   "rect": [
+    892.1788079470199,
+    723.3559642543686,
+    1045.8211920529802,
+    903.1572887576798
+   ],
+   "z": -206,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.602,
+   "shadow": true,
+   "row": {
+    "peek": true
+   },
+   "parent": "N69_peek_elf"
   },
   {
    "name": "N60_house_0_glow",

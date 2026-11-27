@@ -12,6 +12,7 @@ import { RideSim, CARIBOU_R, CELEBRATE_AT, COCOA_R, FLYBY_LEN } from './rideSim.
 import { Cocoa } from './cocoa.js';
 import { Finale } from './finale.js';
 import { Floor } from './floor.js';
+import { COCOA_TUNE } from '../audio/cocoa_tune.js';
 import { R, railTop, skidAt, actAt } from '../world/route.js';
 
 export const K = 8;                       // world units per route cm
@@ -44,6 +45,8 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 export class Ride {
   constructor(stage, sound, hooks = {}) {
     this.st = stage; this.snd = sound; this.hooks = hooks;
+    // (every whistle, the train's or a tap's, is heard by the animals near the line: startle())
+    if (sound && sound.whistle) { const w = sound.whistle.bind(sound); sound.whistle = (...a) => { this.whistled = this.t; return w(...a); }; }
     this.rnd = rng(1224);
     this.sim = new RideSim((n) => this.onEvent(n));
     this.mode = 'bedtime';                 // or 'long'
@@ -158,7 +161,13 @@ export class Ride {
     // pieces flown in from above for one act (the aurora backdrop and its ribbons): where they come in
     // and go out along the line, and how far up they wait (clear of the top of the frame)
     this.flown = [];
-    this.sky = st.rows.find((row) => row.L.row && row.L.row.flyby) || null;   // Santa's sleigh, far off (skyRide)
+    this.skies = st.rows.filter((row) => row.L.row && row.L.row.flyby);   // the test flight: one card per elf (skyRide)
+    this.skyPick = Math.floor(Math.random() * Math.max(1, this.skies.length));
+    // the hidden elf (peekElf), and the animals a whistle startles (startle)
+    this.peek = st.rows.find((row) => row.L.row && row.L.row.peek) || null;
+    this.peekTree = st.rows.find((row) => row.L.name === 'F21_fir') || null;
+    this.peekSpot = null; this.found = false;
+    this.startles = [['F27_owl', 'fly'], ['F25_rabbit', 'hop']].map(([name, how]) => ({ n: st.nodes.get(name), how, t0: null, done: false })).filter((s) => s.n);
     // the stage floor behind the line, but where the ground is cut away: the creeks' gorges (route.js
     // CREEKS, the corkscrew over the second), the drop off the crest down to the lake, the lake
     this.floor = new Floor(this, st, [[805, 955, -230], [1150, 1350, -230], [R.EDGE - 10, R.ICE_END + 30]]);
@@ -256,6 +265,8 @@ export class Ride {
 
   // back to the town: the travellers on the platform, everyone at rest
   reset() {
+    this.peekSpot = null; this.found = false;
+    for (const s of this.startles || []) { s.t0 = null; s.done = false; s.cue = false; s.said = false; s.n.group.visible = true; s.n.group.position.copy(s.n.base); s.n.group.scale.set(1, 1, 1); }
     for (const n of this.travellers) { n.group.visible = true; n.group.position.copy(n.base); n.group.rotation.z = 0; }
     this.excite = 0.3; this.gesture = 0; this.wave = 0; this.near = 0; this.tExcite = 0.25;
     for (const p of this.puffs) { p.alive = false; p.m.visible = false; }
@@ -466,6 +477,9 @@ export class Ride {
     this.cele = ease(this.cele, night ? 0.3 : celebrating ? 1 : 0, Math.min(1, dt * (night ? 0.4 : 1.5)));   // (goodnight: the town quietens)
     this.fireworks(dt, sim.state === 'arrived' && sim.t > 19 && sim.t < 27);   // (once Santa rings his bell: before that, the toys)
     this.apply(t);
+    // the cocoa song while the cocoa's out (then the theme again, from its top)
+    const cocoaOn = sim.cocoaT != null && sim.cocoaT < 17;
+    if (cocoaOn !== !!this.cocoaSong && this.snd.setTune) { this.cocoaSong = cocoaOn; this.snd.setTune(cocoaOn ? COCOA_TUNE : null); }
     if (this.cocoa) { this.cocoa.update(dt, t); this.cocoa.kids(arrived && (sim.state === 'fade' || sim.t > 1.5)); }
     if (this.finale) this.finale.update(dt, t);
     if (this.cele > 0.5 && this.hooks.sfx && (this.nextJingle = (this.nextJingle ?? 2) - dt) <= 0) {   // Santa's team stamps, its bells ring
@@ -826,12 +840,14 @@ export class Ride {
   // (The card follows the camera like the aurora, so its path is on the frame: frame px from its place
   // at (960, 300).)
   skyRide() {
-    const row = this.sky;
-    if (!row) return;
-    const c = row.copies[0], T = this.sim.flyT;
-    const on = T != null && T > 0 && T < FLYBY_LEN;
-    c.grp.visible = on;
+    if (!this.skies.length) return;
+    const T = this.sim.flyT, on = T != null && T > 0 && T < FLYBY_LEN;
+    if (on && this.skyLast == null) this.skyPick = (this.skyPick + 1) % this.skies.length;   // (the next elf's turn)
+    this.skies.forEach((r, i) => { r.copies[0].grp.visible = on && i === this.skyPick; });
+    this.peekElf();
+    this.startle();
     if (!on) { this.skyLast = null; return; }
+    const row = this.skies[this.skyPick], c = row.copies[0];
     const ease = (v) => v + (0.7 * Math.sin(2 * Math.PI * v)) / (2 * Math.PI);   // quick at the ends, slow in the middle
     const at = (v) => { const k = ease(v); return [-700 + 3320 * k, 540 - 360 * k - 40 * Math.sin(Math.PI * k)]; };
     const u = T / FLYBY_LEN, [fx, fy] = at(u), [gx, gy] = at(Math.min(1, u + 0.01));
@@ -853,5 +869,58 @@ export class Ride {
       this.hooks.sparkle(c.grp.localToWorld(new THREE.Vector3(-0.42 * row.p.w, -0.34 * row.p.h, 0)), 2);
     }
     this.skyLast = T;
+  }
+
+  // the hidden elf: each ride behind a different fir in the first stretch of the forest (both rides
+  // pass it), peeking round the trunk now and then; a tap finds him: he hops out and waves, and stays
+  // out for the rest of the ride
+  peekElf() {
+    const row = this.peek, tree = this.peekTree;
+    if (!row || !tree) return;
+    const c = row.copies[0], st = this.st;
+    if (this.peekSpot == null) {                 // once the forest is on screen: a fir that's drawn, a little ahead of the train
+      const r0 = this.sim.r, cam = this.hooks.camera;
+      if (r0 < 180 || r0 > 560 || !cam) { c.grp.visible = false; return; }
+      const w0 = st.wpp(tree.L.z), ahead = tree.copies.filter((k) => k.grp.visible && k.grp.position.x > cam.position.x + 250 * w0 && k.grp.position.x < cam.position.x + 900 * w0);
+      if (!ahead.length) { c.grp.visible = false; return; }
+      this.peekSpot = ahead[Math.floor(Math.random() * ahead.length)].grp.position.x;
+    }
+    const w = st.wpp(row.L.z), t = this.t;
+    const side = this.peekSpot + tree.p.w * 0.3;                   // behind the fir's right side
+    const cyc = (t % 4.2) / 4.2, out = this.found ? 1 : Math.max(0, Math.sin(Math.min(1, cyc / 0.55) * Math.PI)) ** 0.6;
+    c.grp.visible = true;
+    c.grp.position.x = side + (this.found ? 150 : 10 + 80 * out) * w;
+    c.grp.position.y = row.pivot[1] + st.pathY(side) + (this.found ? Math.abs(Math.sin(t * 6)) * 8 * w : 0);
+    c.grp.rotation.z = this.found ? 0.05 * Math.sin(t * 5) : -0.12 * out;
+  }
+  foundElf() {
+    if (this.found) return;
+    this.found = true;
+    if (this.hooks.caption) this.hooks.caption('You found the elf!');
+    if (this.hooks.sfx) { this.hooks.sfx.play('sparkle'); setTimeout(() => this.hooks.sfx && this.hooks.sfx.play('giggle', 1.5), 250); }
+  }
+
+  // a whistle startles the animals close by: the owl flies off over the trees, the rabbit bolts. The
+  // train whistles as it comes up on them, so it happens without a tap; a tap's toot does it too.
+  startle() {
+    const cam = this.hooks.camera, sim = this.sim, w0 = this.st.wpp(-200);
+    if (!cam) return;
+    for (const s of this.startles) {
+      const n = s.n, x = n.group.getWorldPosition(new THREE.Vector3()).x;
+      const near = Math.abs(x - cam.position.x) < 1400 * w0;
+      if (!s.done && s.t0 == null && sim.state === 'run' && !s.cue && this.rAt(x) - sim.r < 180 && this.rAt(x) - sim.r > 60) { s.cue = true; this.snd.whistle(false); }
+      if (!s.done && s.t0 == null && near && this.whistled != null && this.t - this.whistled < 0.6) s.t0 = this.t + (s.how === 'fly' ? 0.25 : 0.1);
+      if (s.t0 == null || this.t < s.t0) continue;
+      const u = Math.min(1, (this.t - s.t0) / (s.how === 'fly' ? 2.6 : 1.7)), w = this.st.wpp(n.L.z);
+      if (!s.said) { s.said = true; if (this.hooks.sfx) this.hooks.sfx.play(s.how === 'fly' ? 'hoot' : 'squeak'); }
+      if (s.how === 'fly') {                     // up and away over the trees, wings beating
+        n.group.position.set(n.base.x - 700 * u ** 1.4 * w, n.base.y + 620 * u * w, n.base.z);
+        n.group.scale.set(1, 1 - 0.3 * Math.abs(Math.sin(u * 34)), 1);
+        n.group.rotation.z = 0.25 * u;
+      } else {                                   // three big hops off to the right
+        n.group.position.set(n.base.x + 620 * u * w, n.base.y + Math.abs(Math.sin(u * 3 * Math.PI)) * 70 * w, n.base.z);
+      }
+      if (u >= 1) { s.done = true; s.t0 = null; n.group.visible = false; }
+    }
   }
 }

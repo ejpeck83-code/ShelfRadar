@@ -48,11 +48,13 @@ export class Sound {
     if (!ctx || this.ducked || !this.musicOn) { this.next = 0; return; }
     if (!this.next) this.next = ctx.currentTime + 0.1;
     while (this.next < ctx.currentTime + 0.4) {
-      const [n, ms] = TUNE[this.pos];
+      const T = this.tune || TUNE;
+      if (this.pos >= T.length) this.pos = 0;
+      const [n, ms] = T[this.pos];
       const k = this.tempo || 1;            // (slower as the music box winds down)
       if (n) this.tine(n, this.next, (ms / 1000) * k);
       this.next += (ms / 1000) * k;
-      this.pos = (this.pos + 1) % TUNE.length;
+      this.pos = (this.pos + 1) % T.length;
     }
   }
 
@@ -67,6 +69,9 @@ export class Sound {
     this.windT = setTimeout(() => { this.ducked = true; this.tempo = 1; }, sec * 1000 + 100);
     this.setWind(0);
   }
+
+  // another tune for a while (null: back to the theme), from its top
+  setTune(t) { if (this.tune === t) return; this.tune = t; this.pos = 0; this.next = 0; }
 
   duck(on) {
     if (!on) { clearTimeout(this.windT); this.tempo = 1; }

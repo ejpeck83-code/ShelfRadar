@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 
 const KINDS = [
+  [/^N69_/, 'elf'],                                        // (the hidden elf: found!)
   [/^N68_/, 'sleigh'],                                     // (Santa flying over the tundra)
   [/^c_\w+_(mug|cup)$|^p_child_\w+_mug$/, 'mug'], [/^c_pot$/, 'pot'], [/^c_(lady|gentleman|grandma)_/, 'grownup'],
   [/^coach_inside$/, 'lamp'], [/^coach_seats$/, 'snow'],
@@ -178,6 +179,7 @@ export class Pokes {
       this.sfx.play('chime');
       return 'air';
     }
+    if (/^N69_/.test(hit.object.userData.L.name) && this.ride.foundElf) this.ride.foundElf();
     this.poke(hit, kind);
     return kind;
   }

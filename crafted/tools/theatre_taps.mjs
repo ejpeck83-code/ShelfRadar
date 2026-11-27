@@ -35,7 +35,7 @@ const T = [
   [4870, 'N61_workshop', 'building', 'workshop'], ['arrived', 'p_conductor_body', 'conductor'], ['arrived', 'p_child_red_body', 'child', 'child'],
   ['arrived', 'L08q_gift_red', 'gift', 'gift'], ['arrived', 'loco_body', 'train', 'train'],
   ['cocoa:5.4', 'c_pot', 'pot'], ['cocoa:12.3', 'c_gentleman_mug', 'mug', 'mug'], ['cocoa:12.3', 'c_grandma_body', 'grownup'],
-  ['cocoa:3.0', 'c_lady_cup', 'mug', 'cup'], ['fly:4.5', 'N68_sky_sleigh', 'sleigh', 'flyby'],
+  ['cocoa:3.0', 'c_lady_cup', 'mug', 'cup'], ['fly:4.5', 'SKY', 'sleigh', 'flyby'],
   ['arrived', 'p_child_red_mug', 'mug'], ['fin', 'N65_sleigh', 'sleigh', 'sleigh'], ['fin', 'N65_caribou_0', 'team'],
   ['fin:12', 'N66_santa_stand', 'santa', 'santa'], ['fin:7.5', 'N67_toy_bear', 'toy'], ['fin:18', 'N66_sack_closed', 'sleigh'], ['fin:18', 'N66_santa_sit', 'santa'],
 ];
@@ -45,7 +45,8 @@ still.on('pageerror', (e) => errors.push(String(e.stack || e)));
 await still.goto('file://' + join(root, 'dist/theatre.html') + '?pr=1&still=1&ride=long&hud=0', { waitUntil: 'domcontentloaded', timeout: 300000 });
 await still.waitForFunction(() => window.NPT && window.NPT.ready, null, { timeout: 300000 });
 for (const [where, name, want, pic] of T) {
-  const r = await still.evaluate(async ([where, name]) => {
+  const r = await still.evaluate(async ([where, name0]) => {
+    let name = name0;
     const N = window.NPT, ride = N.ride;
     if (where === 'boarding') ride.jump(0, 'wait'); else if (where === 'arrived' || String(where).startsWith('fin')) ride.jump(0, 'arrived');
     else if (String(where).startsWith('cocoa:')) N.cocoaAt(Number(where.slice(6)));
@@ -54,6 +55,7 @@ for (const [where, name, want, pic] of T) {
     const ticks = where === 'arrived' ? 165 : where === 'fin' ? 420 : String(where).startsWith('fin:') ? Math.round(Number(where.slice(4)) * 30) : 4;
     for (let i = 0; i < ticks; i++) N.tick(1 / 30);   // (fin: the camera drawn back to the tree; fin:<s>: that long after arriving)
     N.draw();
+    if (name === 'SKY') name = N.ride.skies[N.ride.skyPick].L.name;   // (whichever elf is flying this ride)
     const n = N.stage.nodes.get(name) || null;
     let mesh = n ? n.card.children[0] : null;
     if (!mesh) N.stage.root.traverse((m) => { if (!mesh && m.isMesh && m.userData.L && m.userData.L.name === name) mesh = m; });
