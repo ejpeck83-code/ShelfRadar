@@ -279,7 +279,7 @@ for sn in ('L02_stars', 'L02b_stars'):
 _TW = json.load(open('layers_forest/twist.json'))
 import climbspec
 PLUNGE = [climbspec.PLUNGE[0] - 1, climbspec.PLUNGE[1] + 1]
-BRIDGE = [3758 - 50, 3758 + 50]                             # the high bridge's gorge (spiral.py: the set 'gorge_bridge')
+BRIDGE = [3800 - 50, 3800 + 50]                             # the high bridge's gorge (spiral.py: the set 'gorge_bridge')
 CREEKS = _TW['creeks'] + [PLUNGE, BRIDGE]                   # the ground is cut away over the creeks and the gorges
 LAKE = [['BOTTOM', 0], ['ICE_END', 0]]
 ROWS = {   # master piece: how it repeats (fy: how much it follows the line's height; ax, ay: how much it
@@ -374,7 +374,7 @@ fx['cocoa_marsh'] = [webp(Image.open('cut/cocoa_marsh_%d.png' % i), 'cocoa_marsh
 ui = {'ticket': webp(Image.open('layers_ui/ticket.png'), 'ui_ticket')}
 # the spiral climb's wide shot (spiral.py; drawn by the page, src/theatre/spiral.js)
 _sv = json.load(open('layers_spiral/view.json'))
-ui['spiral'] = dict(_sv, **{k: webp(Image.open('layers_spiral/view_%s.png' % k), 'ui_spiral_' + k) for k in ('spire', 'plain', 'shed', 'train')})
+ui['spiral'] = dict(_sv, **{k: webp(Image.open('layers_spiral/view_%s.png' % k), 'ui_spiral_' + k) for k in ('plain', 'shed', 'train')})
 
 meta = {'frame': [1920, 1080], 'fx': fx, 'ui': ui, 'cocoa': cocoa_meta, 'tunnel': list(climbspec.TUNNEL), 'plunge': list(climbspec.PLUNGE), 'train': {'chimney': chim, 'z': LZ, 'driver_r': DR, 'cars': cars}, 'puffs': puffs,
         'sets': sets,

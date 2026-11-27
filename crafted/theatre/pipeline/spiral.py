@@ -28,6 +28,14 @@ a = np.asarray(peaks.getchannel('A')) > 128
 col = 520 + int(np.argmin(a[:, 520:820].sum(0)))
 plain = peaks.crop((0, 0, col, peaks.height)); plain = plain.crop(plain.getchannel('A').getbbox())
 spire = peaks.crop((col, 0, peaks.width, peaks.height)); spire = spire.crop(spire.getchannel('A').getbbox())
+# (the plain peak's right slope was behind the other peak's foot on the sheet: it's made whole from its
+#  own left half, turned over at the summit)
+_pa = np.asarray(plain.getchannel('A')) > 128
+_top = int(np.where(_pa.any(1))[0][0])
+_sx = int(np.where(_pa[_top:_top + 6].any(0))[0].mean())
+_left = plain.crop((0, 0, _sx, plain.height))
+plain = Image.new('RGBA', (2 * _sx, plain.height), (0, 0, 0, 0))
+plain.alpha_composite(_left, (0, 0)); plain.alpha_composite(_left.transpose(Image.FLIP_LEFT_RIGHT), (_sx, 0))
 
 # the painted track on the spiral peak, from its foot (bottom left) round the two hairpins to the top:
 # read off the picture by hand (the snow hides the rails at the bends, so a colour trace breaks there)
@@ -58,7 +66,16 @@ tiny.alpha_composite(loco.resize((lw, H), Image.LANCZOS), (cw - 10, 0))
 os.makedirs('layers_spiral', exist_ok=True)
 for n, im in (('view_spire', spire), ('view_plain', plain), ('view_shed', shed), ('view_train', tiny)):
     im.save('layers_spiral/%s.png' % n)
-json.dump({'path': path.round(1).tolist(), 'size': list(spire.size)}, open('layers_spiral/view.json', 'w'))
+# the plain peak's outline, row by row (the spiral ledge is drawn round it by the page: its left and
+# right edge at each height, in the plain picture's px)
+pa = np.asarray(plain.getchannel('A')) > 128
+outline = []
+for y in range(0, plain.height, 4):
+    xs_ = np.where(pa[y])[0]
+    if len(xs_):
+        outline.append([y, int(xs_.min()), int(xs_.max())])
+json.dump({'path': path.round(1).tolist(), 'size': list(spire.size), 'plain_size': list(plain.size), 'outline': outline},
+          open('layers_spiral/view.json', 'w'))
 
 # ---- the bridge on the line: centred on the set's place (926 on the frame is that route cm at the rails) ----
 GAP = 50 * 8 / 0.4677                                       # half the gorge's gap in the near snow (export BRIDGE: 50 route cm), frame px at the rails
@@ -81,6 +98,6 @@ for sgn in (-1, 1):
     fw_ = 380 * fir.width / fir.height; rw_ = 150 * rock.width / rock.height
     S.piece('B72_fir_%d' % sgn, fir, [nx + sgn * 20 - fw_ / 2, 1196 - 380, nx + sgn * 20 + fw_ / 2, 1196], 98, (0.62, 0.64, 0.84), shadow_gap=24, flip=sgn < 0)
     S.piece('B72_rock_%d' % sgn, rock, [rx + sgn * 40 - rw_ / 2, 1010 - 150, rx + sgn * 40 + rw_ / 2, 1010], -96, (0.6, 0.62, 0.78), shadow_gap=14, flip=sgn < 0)
-S.sets = {'gorge_bridge': 3758}
+S.sets = {'gorge_bridge': 3800}
 S.dump()
 print('spiral: peak', spire.size, 'track points', len(path), 'gorge lip', round(gtop))

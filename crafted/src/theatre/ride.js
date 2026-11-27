@@ -13,7 +13,7 @@ import { Cocoa } from './cocoa.js';
 import { Finale } from './finale.js';
 import { Floor } from './floor.js';
 import { SPIRAL_LEN } from './spiral.js';
-const SPIRAL_AT = 3702, BRIDGE_AT = 3714;   // off the lake: the wide shot of the spiral climb, then the high bridge
+const SPIRAL_AT = 3744, BRIDGE_AT = 3752;   // once the northern lights are down: the wide shot of the spiral climb, then the high bridge
 import { COCOA_TUNE } from '../audio/cocoa_tune.js';
 import { R, railTop, skidAt, actAt } from '../world/route.js';
 
@@ -172,7 +172,7 @@ export class Ride {
     this.startles = [['F27_owl', 'fly'], ['F25_rabbit', 'hop']].map(([name, how]) => ({ n: st.nodes.get(name), how, t0: null, done: false })).filter((s) => s.n);
     // the stage floor behind the line, but where the ground is cut away: the creeks' gorges (route.js
     // CREEKS, the corkscrew over the second), the drop off the crest down to the lake, the lake
-    this.floor = new Floor(this, st, [[805, 955, -230], [3725, 3815, -232], [R.EDGE - 10, R.ICE_END + 30]]);
+    this.floor = new Floor(this, st, [[805, 955, -230], [3765, 3858, -232], [R.EDGE - 10, R.ICE_END + 30]]);
     for (const row of st.rows) {
       const F = row.L.row && row.L.row.fly;
       if (!F || row.child) continue;
@@ -785,7 +785,7 @@ export class Ride {
     // over the creeks the camera dips to look down into them
     const bump = (c, half) => smooth(c - half - 70, c - half + 10, sim.r) * (1 - smooth(c + half - 10, c + half + 70, sim.r));
     const PL = this.st.data.meta.plunge, pc = PL ? (PL[0] + PL[1]) / 2 : 0, ph = PL ? (PL[1] - PL[0]) / 2 : 0;
-    const dip = sim.state === 'run' ? 80 * bump(880, 46) + 45 * bump(3758, 60) + (PL ? 90 * bump(pc, ph) : 0) : 0;   // look down into the creek, the high bridge's gorge and the plunge gorge
+    const dip = sim.state === 'run' ? 80 * bump(880, 46) + 45 * bump(3800, 60) + (PL ? 90 * bump(pc, ph) : 0) : 0;   // look down into the creek, the high bridge's gorge and the plunge gorge
     this.camY = this.camY == null ? dy - dip : ease(this.camY, dy - dip, Math.min(1, dt * 2.4));
     const w = this.wppT;
     let focus;
