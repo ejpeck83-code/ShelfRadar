@@ -144,6 +144,19 @@ def build(cimg, co, webp, by):
     piece('c_conductor_arm', al, R(lx - lp[0] * kc, ly - lp[1] * kc, lx - lp[0] * kc + al.width * kc, ly - lp[1] * kc + al.height * kc), Z - 2.55,
           thick=1, relief=0.5, pivot=F(lx, ly), parent='c_conductor', cocoa={'role': 'conductor_arm'})
     meta['pot'] = {'pin': F(sx, sy), 'spout': F(sx + spout[0], sy + spout[1])}
+    # the rest of the crew (kids_cut.py): the tray, jar and towel penguins, laid out where the pot penguin
+    # is (the ride walks them along the aisle with him), and the belly-slider on the floor
+    ccx = bx + bwid / 2
+    for j, who in enumerate(('tray', 'jar', 'towel')):
+        im = Image.open('cut/peng_%s.png' % who).convert('RGBA')
+        kk = 285 / Image.open('parts/peng_%s_body.png' % who).height   # (a bit smaller than the pot penguin: the children stay in sight)
+        w_, h_ = im.width * kk, im.height * kk
+        piece('c_crew_' + who, im, R(ccx - w_ / 2, by1 - h_, ccx + w_ / 2, by1), Z - 2.7 - j * 0.03, thick=1, relief=0.5, pivot=F(ccx, by1),
+              cocoa={'role': 'crew', 'who': who})
+    sl = Image.open('cut/peng_slide.png').convert('RGBA')
+    sw_ = 300; sh_ = sw_ * sl.height / sl.width
+    piece('c_crew_slide', sl, R(ccx - sw_ / 2, by1 - sh_, ccx + sw_ / 2, by1), Z - 2.45, thick=1, relief=0.5, pivot=F(ccx, by1 - sh_ / 2),
+          cocoa={'role': 'slide'})
     # where he stands to pour for each of them (frame px along from where he's laid out), and in and out
     meta['walk'] = {'pour': [(f['mouth'][0] - first[0]) for f in meta['folk']],
                     'in': ((x0 - 30) - (bx + bwid)) * cs, 'out': ((x1 + 30) - bx) * cs}

@@ -123,3 +123,18 @@ for p, pts in marks:
     sheet.paste(im, (x, y), im); x += im.width + 10
 sheet.save('work/kids_check.png')
 print('kids and penguins cut')
+
+# ---- the rest of the cocoa crew: the tray, jar and towel penguins, posed (their flippers pinned at
+#      their shoulders, holding their things out in front) ----
+ps = split(Image.open('cut/u82_penguins.png'))
+pb = sorted([(o, p) for p, o in ps if p.height > 400], key=lambda t: t[0][0])
+for who, (bo, body) in zip(('tray', 'jar', 'towel'), pb[1:]):
+    near = sorted([(o, p) for p, o in ps if p.height <= 400 and p.width < 500 and -80 < o[0] - bo[0] < 300], key=lambda t: t[0][0])
+    eL, eR = stud(body, 0.15, 0.5), stud(body, 0.85, 0.5)
+    item_o, item = near[0]
+    arms = {'L': (item, stud(item, 0.2, 0.2))}
+    if len(near) > 1 and who != 'tray':
+        fo, free = near[-1]
+        arms['R'] = (free, stud(free, 0.55, 0.12))
+    canvas, r = assemble('peng_' + who, body, arms, {'L': -8, 'R': 4}, ey={'L': list(eL), 'R': list(eR)})
+print('cocoa crew posed')

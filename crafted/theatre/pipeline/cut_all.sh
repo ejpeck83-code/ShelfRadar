@@ -63,5 +63,8 @@ python3 key.py raw/u75_santa.png cut/u75_santa.png
 python3 santa_cut.py         # the toy sack, the toys, Santa standing and sitting with his arms (parts/santa.json)
 python3 town.py              # the North Pole town: houses, tree, workshop, elves, the pole, Santa's sleigh, the toys
 python3 ticket.py            # the ticket the show starts with (punched by a tap)
+python3 kids_cut.py          # the children and the penguin crew (u80-u82)
+python3 spiral.py            # the spiral climb's wide shot and the high bridge (u83)
+python3 gags.py              # the gags: the snowman's hat, the owl, the mitten, the penguin (u84)
 python3 export_theatre.py    # ../scene.json + ../art/
 node render.mjs hero,left,right,oblique && python3 sheet.py   # the still frame, views and review sheet (optional)

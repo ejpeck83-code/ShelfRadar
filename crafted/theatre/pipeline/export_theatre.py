@@ -342,7 +342,7 @@ scene.append(ap)
 
 # ---------- the other sets and rows: the town's station, the forest, the frozen lake, the tundra, the North Pole town ----------
 sets = {'arrive': 'STOP', 'depart': 'START'}
-for folder in ('layers_depart', 'layers_forest', 'layers_climb', 'layers_lake', 'layers_spiral', 'layers_tundra', 'layers_town'):
+for folder in ('layers_depart', 'layers_forest', 'layers_climb', 'layers_lake', 'layers_spiral', 'layers_tundra', 'layers_town', 'layers_gags'):
     doc = json.load(open(folder + '/layout.json'))
     sets.update(doc.get('sets', {}))
     for L in doc['layers']:

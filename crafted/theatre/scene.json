@@ -4395,6 +4395,117 @@
    }
   },
   {
+   "name": "c_crew_tray",
+   "img": "c_crew_tray.webp",
+   "rect": [
+    -20.523023476142516,
+    718.165,
+    72.86039648227745,
+    830.74
+   ],
+   "z": -114.7,
+   "tint": [
+    0.92,
+    0.88,
+    0.92
+   ],
+   "car": "coach",
+   "zoom": 3.4,
+   "thick": 1,
+   "relief": 0.5,
+   "pivot": [
+    26.168686503067462,
+    830.74
+   ],
+   "cocoa": {
+    "role": "crew",
+    "who": "tray"
+   }
+  },
+  {
+   "name": "c_crew_jar",
+   "img": "c_crew_jar.webp",
+   "rect": [
+    -10.834016923056733,
+    718.165,
+    63.17138992919166,
+    830.74
+   ],
+   "z": -114.73,
+   "tint": [
+    0.92,
+    0.88,
+    0.92
+   ],
+   "car": "coach",
+   "zoom": 3.4,
+   "thick": 1,
+   "relief": 0.5,
+   "pivot": [
+    26.168686503067462,
+    830.74
+   ],
+   "cocoa": {
+    "role": "crew",
+    "who": "jar"
+   }
+  },
+  {
+   "name": "c_crew_towel",
+   "img": "c_crew_towel.webp",
+   "rect": [
+    -11.831313496932534,
+    718.165,
+    64.16868650306748,
+    830.74
+   ],
+   "z": -114.76,
+   "tint": [
+    0.92,
+    0.88,
+    0.92
+   ],
+   "car": "coach",
+   "zoom": 3.4,
+   "thick": 1,
+   "relief": 0.5,
+   "pivot": [
+    26.168686503067462,
+    830.74
+   ],
+   "cocoa": {
+    "role": "crew",
+    "who": "towel"
+   }
+  },
+  {
+   "name": "c_crew_slide",
+   "img": "c_crew_slide.webp",
+   "rect": [
+    -33.08131349693254,
+    783.2628013029316,
+    85.41868650306748,
+    830.74
+   ],
+   "z": -114.45,
+   "tint": [
+    0.92,
+    0.88,
+    0.92
+   ],
+   "car": "coach",
+   "zoom": 3.4,
+   "thick": 1,
+   "relief": 0.5,
+   "pivot": [
+    26.168686503067462,
+    807.0014006514658
+   ],
+   "cocoa": {
+    "role": "slide"
+   }
+  },
+  {
    "name": "p_child_red_mug",
    "img": "p_child_red_mug.webp",
    "rect": [
@@ -11344,7 +11455,7 @@
   },
   {
    "name": "K41_snowman",
-   "img": "K41_snowman.webp",
+   "img": "K41_snowman_bare.webp",
    "rect": [
     1485.5740432612313,
     452.0,
@@ -15357,6 +15468,255 @@
    "parent": "N65_lantern",
    "set": "np_finale",
    "flicker": 0.03
+  },
+  {
+   "name": "G_hat_snow",
+   "img": "G_hat_snow.webp",
+   "rect": [
+    1524.1217970049918,
+    450.1934687167973,
+    1613.349084858569,
+    518.0993765411063
+   ],
+   "z": -283.4,
+   "tint": [
+    0.9,
+    0.9,
+    0.96
+   ],
+   "pivot": [
+    1568.7354409317804,
+    484.14642262895177
+   ],
+   "gag": {
+    "kind": "hat"
+   },
+   "set": "lake_skaters"
+  },
+  {
+   "name": "G_hat_snow_shadow",
+   "img": "G_hat_snow_shadow.webp",
+   "rect": [
+    1517.8089248842293,
+    445.3605965960347,
+    1636.0619569793316,
+    542.2922486618688
+   ],
+   "z": -291.4,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.6056,
+   "shadow": true,
+   "parent": "G_hat_snow",
+   "set": "lake_skaters"
+  },
+  {
+   "name": "G_hat_caribou",
+   "img": "G_hat_caribou.webp",
+   "rect": [
+    2889.1337531486147,
+    660.5057504577504,
+    2965.3297229219147,
+    718.4942495422496
+   ],
+   "z": -200.3,
+   "tint": [
+    0.9,
+    0.88,
+    0.94
+   ],
+   "parent": "N65_caribou_0",
+   "set": "np_finale"
+  },
+  {
+   "name": "G_hat_caribou_shadow",
+   "img": "G_hat_caribou_shadow.webp",
+   "rect": [
+    2882.802323966854,
+    656.8134832859212,
+    2986.4611521036754,
+    739.7065167140788
+   ],
+   "z": -206.3,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.6092,
+   "shadow": true,
+   "parent": "G_hat_caribou",
+   "set": "np_finale"
+  },
+  {
+   "name": "F27_owl_fly",
+   "img": "F27_owl_fly.webp",
+   "rect": [
+    1382.4347826086955,
+    389.25720640572854,
+    1797.5652173913045,
+    624.8616054754596
+   ],
+   "z": -207.9,
+   "tint": [
+    0.86,
+    0.86,
+    0.94
+   ],
+   "pivot": [
+    1590.0,
+    507.05940594059405
+   ],
+   "gag": {
+    "kind": "owl_fly"
+   },
+   "set": "forest_owl"
+  },
+  {
+   "name": "F27_owl_fly_shadow",
+   "img": "F27_owl_fly_shadow.webp",
+   "rect": [
+    1377.3692695809846,
+    386.3916933780175,
+    1828.6307304190154,
+    658.1271185031705
+   ],
+   "z": -227.9,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.584,
+   "shadow": true,
+   "parent": "F27_owl_fly",
+   "set": "forest_owl"
+  },
+  {
+   "name": "G_mitten_town",
+   "img": "G_mitten_town.webp",
+   "rect": [
+    528.0,
+    803.2177777777778,
+    592.0,
+    868.7822222222222
+   ],
+   "z": -147.5,
+   "tint": [
+    0.92,
+    0.88,
+    0.92
+   ],
+   "gag": {
+    "kind": "mitten"
+   },
+   "set": "depart"
+  },
+  {
+   "name": "G_mitten_town_shadow",
+   "img": "G_mitten_town_shadow.webp",
+   "rect": [
+    521.3733333333333,
+    797.8311111111111,
+    611.8266666666667,
+    889.848888888889
+   ],
+   "z": -151.5,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.6128,
+   "shadow": true,
+   "set": "depart"
+  },
+  {
+   "name": "G_mitten_pole",
+   "img": "G_mitten_pole.webp",
+   "rect": [
+    1523.0,
+    617.7666666666667,
+    1569.0,
+    662.2333333333333
+   ],
+   "z": -160.6,
+   "tint": [
+    0.92,
+    0.88,
+    0.92
+   ],
+   "gag": {
+    "kind": "mitten"
+   },
+   "set": "arrive"
+  },
+  {
+   "name": "G_mitten_pole_shadow",
+   "img": "G_mitten_pole_shadow.webp",
+   "rect": [
+    1516.6000000000001,
+    612.8446153846154,
+    1590.2,
+    684.6753846153846
+   ],
+   "z": -166.6,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.6092,
+   "shadow": true,
+   "set": "arrive"
+  },
+  {
+   "name": "N69_peek_penguin",
+   "img": "N69_peek_penguin.webp",
+   "rect": [
+    907.679180887372,
+    737.6566265060242,
+    1012.320819112628,
+    877.6566265060242
+   ],
+   "z": -196,
+   "tint": [
+    0.86,
+    0.84,
+    0.92
+   ],
+   "row": {
+    "peek": true
+   },
+   "pivot": [
+    960,
+    877.6566265060242
+   ]
+  },
+  {
+   "name": "N69_peek_penguin_shadow",
+   "img": "N69_peek_penguin_shadow.webp",
+   "rect": [
+    901.6279863481228,
+    733.205431966775,
+    1036.372013651877,
+    903.3078210452734
+   ],
+   "z": -206,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 0.602,
+   "shadow": true,
+   "row": {
+    "peek": true
+   },
+   "parent": "N69_peek_penguin"
   }
  ]
 }

@@ -26,6 +26,8 @@ export class Cocoa {
     if (!this.ok) return;
     this.back.group.rotation.y = Math.PI;              // the flap's inner face (the side seen from inside)
     this.cond = N('c_conductor'); this.pot = N('c_pot'); this.condArm = N('c_conductor_arm');
+    this.crew = ['tray', 'jar', 'towel'].map((w) => N('c_crew_' + w)).filter(Boolean);   // the rest of the cocoa crew
+    this.slider = N('c_crew_slide');
     this.shown = [this.inside, N('coach_seats')].filter(Boolean);
     this.coach = ride.coach;
     // (the pieces stand where they were laid out until the train moves: local points can be read now)
@@ -127,6 +129,31 @@ export class Cocoa {
         } else { const u = smooth(end, end + POT_OUT + 0.7, T), x0 = pourX(this.folk.length - 1); x = x0 + (xout - x0) * u; moving = u > 0 && u < 1; }
       }
       C.group.visible = see && on && T >= POT_IN - 0.4 && T < end + POT_OUT + 0.8;
+      // the rest of the crew along the aisle with him (where he was, or will be, a moment before or after,
+      // a step ahead or behind him): the tray penguin ahead, the jar and towel penguins behind
+      const walkX = (Tq) => {
+        if (Tq < SERVE0) return xin + (pourX(0) - xin) * smooth(POT_IN - 0.4, SERVE0, Tq);
+        if (Tq < end) { const i = Math.min(this.folk.length - 1, Math.floor((Tq - SERVE0) / SERVE)), u = Tq - SERVE0 - i * SERVE, from = i ? pourX(i - 1) : pourX(0); return from + (pourX(i) - from) * smooth(0, 0.6, u); }
+        const u = smooth(end, end + POT_OUT + 0.7, Tq), x0 = pourX(this.folk.length - 1); return x0 + (xout - x0) * u;
+      };
+      this.crew.forEach((n, j) => {
+        const Tq = T + [0.3, -0.35, -0.7][j];
+        n.group.visible = see && on && Tq >= POT_IN - 0.4 && Tq < end + POT_OUT + 0.8;
+        if (!n.group.visible) return;
+        const a = walkX(Tq + 0.05) !== walkX(Tq) ? 1 : 0;              // (walking: a waddle)
+        n.group.position.x = walkX(Tq) + [150, -150, -290][j] * w;
+        n.group.position.y = n.base.y + a * Math.abs(Math.sin(t * 9 + j * 1.3)) * 4 * w;
+        n.group.rotation.z = a * 0.05 * Math.sin(t * 9 + j * 1.3) + 0.01 * Math.sin(t * 1.4 + j);
+      });
+      // the belly-slider: once everyone's served, down the aisle on his tummy, whee
+      if (this.slider) {
+        const u = (T - (end + POT_OUT + 0.4)) / 1.6;
+        this.slider.group.visible = see && on && u > 0 && u < 1;
+        if (this.slider.group.visible) {
+          this.slider.group.position.x = xin - 260 * w + (xout - xin + 520 * w) * u;
+          this.slider.group.rotation.z = 0.05 * Math.sin(u * 30);
+        }
+      }
       C.group.position.x = x;
       C.group.position.y = C.base.y + (moving ? Math.abs(Math.sin(t * 9)) * 3 * w : 0);
       C.group.rotation.z = moving ? 0.035 * Math.sin(t * 9) : 0.008 * Math.sin(t * 1.3);
@@ -162,6 +189,13 @@ export class Cocoa {
         if (passed(p0 + 0.1)) S.play('pour');
         if (passed(p0 + POUR * 0.8)) S.play('plip');          // (full)
       });
+      // the jar penguin drops a marshmallow into each cup as he comes by it; the slider goes whee
+      const end_ = SERVE0 + SERVE * this.folk.length;
+      this.folk.forEach((f, i) => {
+        const at = i < this.folk.length - 1 ? SERVE0 + SERVE * (i + 1) + 0.25 : end_ + 0.55;
+        if (passed(at) && f.mug.group.visible) { this.marshmallow(f.mug); S.play('plip'); }
+      });
+      if (passed(end_ + POT_OUT + 0.4)) { S.play('squeak'); S.play('whoosh'); }
     }
     this.lastT = T == null ? -1 : T;
     // the pour: cocoa from the spout down into the cup while the pot is tipped

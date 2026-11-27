@@ -163,13 +163,16 @@ export class Ride {
     // pieces flown in from above for one act (the aurora backdrop and its ribbons): where they come in
     // and go out along the line, and how far up they wait (clear of the top of the frame)
     this.flown = [];
-    this.skies = st.rows.filter((row) => row.L.row && row.L.row.flyby);   // the test flight: one card per elf (skyRide)
+    this.skies = st.rows.filter((row) => row.L.row && row.L.row.flyby && !row.L.shadow && !row.child);   // the test flight: one card per elf (skyRide)
     this.skyPick = Math.floor(Math.random() * Math.max(1, this.skies.length));
     // the hidden elf (peekElf), and the animals a whistle startles (startle)
-    this.peek = st.rows.find((row) => row.L.row && row.L.row.peek) || null;
+    this.peeks = st.rows.filter((row) => row.L.row && row.L.row.peek && !row.L.shadow && !row.child);   // the elf, or the penguin in the conductor's cap
+    this.peek = this.peeks[Math.floor(Math.random() * this.peeks.length)] || null;
     this.peekTree = st.rows.find((row) => row.L.name === 'F21_fir') || null;
     this.peekSpot = null; this.found = false;
-    this.startles = [['F27_owl', 'fly'], ['F25_rabbit', 'hop']].map(([name, how]) => ({ n: st.nodes.get(name), how, t0: null, done: false })).filter((s) => s.n);
+    this.startles = [['F27_owl', 'fly'], ['F25_rabbit', 'hop'], ['G_hat_snow', 'blow']]
+      .map(([name, how]) => ({ n: st.nodes.get(name), how, t0: null, done: false, alt: how === 'fly' ? st.nodes.get('F27_owl_fly') : null })).filter((s) => s.n);
+    for (const s of this.startles) if (s.alt) s.alt.group.visible = false;      // (the owl, wings out: only once it flies)
     // the stage floor behind the line, but where the ground is cut away: the creeks' gorges (route.js
     // CREEKS, the corkscrew over the second), the drop off the crest down to the lake, the lake
     this.floor = new Floor(this, st, [[805, 955, -230], [3765, 3858, -232], [R.EDGE - 10, R.ICE_END + 30]]);
@@ -269,7 +272,11 @@ export class Ride {
   reset() {
     this.peekSpot = null; this.found = false; this.saidSpiral = false; this.saidBridge = false; this.spiralT = 0;
     if (this.hooks.spiral) this.hooks.spiral(null);
-    for (const s of this.startles || []) { s.t0 = null; s.done = false; s.cue = false; s.said = false; s.n.group.visible = true; s.n.group.position.copy(s.n.base); s.n.group.scale.set(1, 1, 1); }
+    for (const s of this.startles || []) {
+      s.t0 = null; s.done = false; s.cue = false; s.said = false;
+      for (const m of [s.n, s.alt]) if (m) { m.group.visible = m === s.n; m.group.position.copy(m.base); m.group.scale.set(1, 1, 1); m.group.rotation.z = 0; }
+    }
+    if (this.peeks && this.peeks.length) this.peek = this.peeks[Math.floor(Math.random() * this.peeks.length)];
     for (const n of this.travellers) { n.group.visible = true; n.group.position.copy(n.base); n.group.rotation.z = 0; }
     this.excite = 0.3; this.gesture = 0; this.wave = 0; this.near = 0; this.tExcite = 0.25;
     for (const p of this.puffs) { p.alive = false; p.m.visible = false; }
@@ -867,6 +874,7 @@ export class Ride {
     this.skies.forEach((r, i) => { r.copies[0].grp.visible = on && i === this.skyPick; });
     this.peekElf();
     this.startle();
+    this.mittens();
     if (!on) { this.skyLast = null; return; }
     const row = this.skies[this.skyPick], c = row.copies[0];
     const ease = (v) => v + (0.7 * Math.sin(2 * Math.PI * v)) / (2 * Math.PI);   // quick at the ends, slow in the middle
@@ -897,6 +905,7 @@ export class Ride {
   // out for the rest of the ride
   peekElf() {
     const row = this.peek, tree = this.peekTree;
+    for (const r of this.peeks || []) if (r !== row) r.copies[0].grp.visible = false;   // (one friend hides each ride)
     if (!row || !tree) return;
     const c = row.copies[0], st = this.st;
     if (this.peekSpot == null) {                 // once the forest is on screen: a fir that's drawn, a little ahead of the train
@@ -917,8 +926,21 @@ export class Ride {
   foundElf() {
     if (this.found) return;
     this.found = true;
-    if (this.hooks.caption) this.hooks.caption('You found the elf!');
+    if (this.hooks.caption) this.hooks.caption(/penguin/.test(this.peek.L.name) ? 'You found the penguin!' : 'You found the elf!');
     if (this.hooks.sfx) { this.hooks.sfx.play('sparkle'); setTimeout(() => this.hooks.sfx && this.hooks.sfx.play('giggle', 1.5), 250); }
+  }
+
+  // the mitten: dropped on the town's platform once the children are aboard; hung up on the North
+  // Pole's lamp post when the train gets in (someone found it)
+  mittens() {
+    const sim = this.sim, mt = this.st.nodes.get('G_mitten_town'), mp = this.st.nodes.get('G_mitten_pole');
+    if (mt) mt.group.visible = sim.state !== 'title' && (sim.state !== 'wait' || sim.t > 4.5);
+    if (mp) mp.group.visible = (sim.state === 'arrived' && sim.t > 4) || sim.state === 'fade' || sim.state === 'goodnight';
+  }
+  foundMitten(name) {
+    if (this.saidMitten === name) return;
+    this.saidMitten = name;
+    if (this.hooks.caption) this.hooks.caption(/pole/.test(name) ? 'You found the lost mitten!' : 'Somebody dropped a mitten!');
   }
 
   // a whistle startles the animals close by: the owl flies off over the trees, the rabbit bolts. The
@@ -933,15 +955,20 @@ export class Ride {
       if (!s.done && s.t0 == null && near && this.whistled != null && this.t - this.whistled < 0.6) s.t0 = this.t + (s.how === 'fly' ? 0.25 : 0.1);
       if (s.t0 == null || this.t < s.t0) continue;
       const u = Math.min(1, (this.t - s.t0) / (s.how === 'fly' ? 2.6 : 1.7)), w = this.st.wpp(n.L.z);
-      if (!s.said) { s.said = true; if (this.hooks.sfx) this.hooks.sfx.play(s.how === 'fly' ? 'hoot' : 'squeak'); }
-      if (s.how === 'fly') {                     // up and away over the trees, wings beating
-        n.group.position.set(n.base.x - 700 * u ** 1.4 * w, n.base.y + 620 * u * w, n.base.z);
-        n.group.scale.set(1, 1 - 0.3 * Math.abs(Math.sin(u * 34)), 1);
-        n.group.rotation.z = 0.25 * u;
+      if (!s.said) { s.said = true; if (this.hooks.sfx) this.hooks.sfx.play({ fly: 'hoot', hop: 'squeak', blow: 'pff' }[s.how]); }
+      const m = s.alt || n;
+      if (s.alt) { n.group.visible = false; s.alt.group.visible = true; }
+      if (s.how === 'fly') {                     // wings out, up and away over the trees, beating
+        m.group.position.set(m.base.x - 700 * u ** 1.4 * w, m.base.y + 620 * u * w, m.base.z);
+        m.group.scale.set(1, 1 - 0.35 * Math.abs(Math.sin(u * 30)), 1);
+        m.group.rotation.z = 0.2 * u;
+      } else if (s.how === 'blow') {             // the snowman's hat: lifted off, tumbling away on the wind
+        m.group.position.set(m.base.x + 1000 * u ** 1.3 * w, m.base.y + (380 * u + 60 * Math.sin(u * Math.PI)) * w, m.base.z);
+        m.group.rotation.z = -7 * u;
       } else {                                   // three big hops off to the right
-        n.group.position.set(n.base.x + 620 * u * w, n.base.y + Math.abs(Math.sin(u * 3 * Math.PI)) * 70 * w, n.base.z);
+        m.group.position.set(m.base.x + 620 * u * w, m.base.y + Math.abs(Math.sin(u * 3 * Math.PI)) * 70 * w, m.base.z);
       }
-      if (u >= 1) { s.done = true; s.t0 = null; n.group.visible = false; }
+      if (u >= 1) { s.done = true; s.t0 = null; m.group.visible = false; }
     }
   }
 }
