@@ -68,6 +68,7 @@ const stage = new Stage(data.scene, data.images);
 let pokes = null;
 const ride = new Ride(stage, sound, {
   caption, fade, page, started: () => started, renderer, reducedMotion: reduced, sfx, camera, goodnight,
+  artReady: () => artReady,                // (the train waits at the platform for the rest of the art)
   sparkle: (p, n) => pokes && pokes.burst(p, n, 1e6),
   onCut: () => pokes && pokes.clear(),
   autoBoard: () => { if (ticket.state === 'up') ticket.punch(null); else if (ticket.state === 'away') ride.board(); },   // nobody's there: the conductor punches it
@@ -93,7 +94,7 @@ NPT.step = (dt, act) => { if (act === 'board') ride.board(); tick(dt); renderer.
 NPT.tick = (dt) => tick(dt);             // tests: advance without drawing
 NPT.renderer = renderer; NPT.draw = () => { renderer.info.reset(); renderer.render(scene, camera); return { calls: renderer.info.render.calls, tex: renderer.info.memory.textures }; };
 
-let loaded = false;
+let loaded = false, artReady = false;
 // a tap: at the town, it punches the ticket; once the show is on, whatever it lands on answers
 function tap(x, y) {
   if (!loaded) return null;               // still cutting out the pieces: the title says so
@@ -198,7 +199,7 @@ function frame(now) {
   }
   renderer.render(scene, camera);
   NPT.frames++;
-  if (NPT.frames > 2) NPT.ready = true;
+  if (NPT.frames > 2 && artReady) NPT.ready = true;   // (tests and pictures: all the art is in)
   if (!still || NPT.frames < 4) requestAnimationFrame(frame);
 }
 
@@ -217,12 +218,17 @@ function label() {                       // 'All aboard' only while there is a t
 (async () => {
   $('title').querySelector('p').textContent = 'setting the stage\u2026';
   await stage.load();
+  // the rest of the art comes in its own script after this one (theatre_art_late.js / art_b.js): its
+  // pictures fill in the placeholders while the ticket is punched and the travellers board
+  const late = new Promise((res) => { if (window.THEATRE.late) res(); else window.addEventListener('theatre-art', res, { once: true }); });
+  const allArt = (stage.pending.size ? late.then(() => stage.more()) : Promise.resolve()).then(() => { artReady = true; });
   stage.build();
   ride.init();
   stage.finalize();
   scene.add(stage.root);
   pokes = new Pokes(stage, ride, sfx, camera, { reducedMotion: reduced });
   NPT.pokes = pokes;
+  if (still) await allArt;                // pictures: everything in its place first
   const at = Q.get('at'), r = Q.get('r');
   if (at === 'arrived') ride.jump(0, 'arrived');
   else if (at === 'boarding') ride.jump(0, 'wait');

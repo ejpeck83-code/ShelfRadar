@@ -10,7 +10,8 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
 
 ## Play it
 
-`dist/theatre.html` (keep `dist/theatre_art.js` beside it), or `dist/theatre_single.html` (one file).
+`dist/theatre.html` (keep `dist/theatre_art.js` and `dist/theatre_art_late.js` beside it), or
+`dist/theatre_single.html` (one file).
 `dist/artifact/` is the published artifact: a small page with its art in two script files beside it
 (the whole theatre in one file is over the artifact's size limit).
 
@@ -138,7 +139,23 @@ stage the camera follows, with the 3D game's story and timing (`src/game/sim.js`
   through with a tap somewhere on the screen every second and a half.
   Pictures: `?r=<route cm>` jumps along the line, `?at=boarding|arrived` to the stations.
 
+## The look: a lit miniature
+
+- Soft focus: the train's plane is sharp; the far backdrop and the pieces nearest the lens are a little
+  soft, like a miniature photographed close (a mip bias in the card shader, so it costs nothing; a soft
+  piece drops its crisp cut edge). The sky, the stars, the moon, the hanging cellophane and the giant
+  tree stay crisp. `softOf()` in `src/theatre/stage.js`.
+- Stage lighting: a broad warm spot travels with the train (off in the tunnel) and the edges of the frame
+  fall away into the dark (`#vignette` in `theatre.html`), so the train is the lit thing on the shelf.
+
 ## Budget (checked by `tools/theatre_soak.mjs`: two whole rides through the restart)
+
+- The first load is the page and the art the first stretch of the ride needs (the town, the train, the
+  sky, the forest's start, the effects): about 6.8 MB of the 19. The show starts on that; the rest
+  (`theatre_art_late.js`, `art_b.js` for the artifact) comes in while the ticket is punched and the
+  travellers board, its pieces filling in as their pictures arrive. If it isn't all in by the time the
+  train should leave, the train waits at the platform, all aboard, until it is
+  (`tools/theatre_load.mjs` holds the late art back and checks).
 
 - Textures: shadows and halos are stored at a quarter size, glow cores at half, the artwork at most
   2.2x the size it is shown on the frame (about what an upright phone shows). The ride keeps only the

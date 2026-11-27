@@ -117,7 +117,11 @@ export class Pokes {
   }
 
   // ---- picking ----
-  shown(m) { for (let o = m; o; o = o.parent) if (!o.visible) return false; return true; }
+  shown(m) {
+    if (m.material && m.material.visible === false) return false;   // (its art hasn't come in yet)
+    for (let o = m; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  }
 
   // is the artwork solid at this uv (or within a pixel or two of it)?
   solid(mesh, uv) {

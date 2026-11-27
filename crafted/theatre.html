@@ -30,6 +30,9 @@
   #buttons button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
   #keys { position: fixed; left: 18px; top: 14px; font-size: 12px; color: var(--frost); opacity: .55; z-index: 3; }
   body.nohud .tag, body.nohud #buttons, body.nohud #keys, body.nohud #ticket { display: none; }
+  /* the stage lighting's other half: the frame's edges fall away into the dark, the lit middle holds */
+  #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+              background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 55%, rgba(5,7,15,.32) 82%, rgba(5,7,15,.6) 100%); }
   #curtain { position: fixed; inset: 0; background: #05070f; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; z-index: 2; }
   #curtain.down { opacity: 1; }
   #curtain.quick { transition: opacity .35s ease; }
@@ -65,6 +68,7 @@
 </head>
 <body>
 <div id="stage" aria-label="A papercraft theatre: a steam train's night ride from a snowy town to the North Pole. Tap anything on the stage."></div>
+<div id="vignette"></div>
 <div id="night"></div>
 <div id="curtain"></div>
 <div id="title" class="tag"><h1>North Pole Express</h1><p>a papercraft theatre</p></div>
@@ -81,5 +85,6 @@
 <div id="keys">Space: punch the ticket &middot; tap anything &middot; W: whistle &middot; C: camera &middot; M: music</div>
 <!--ART-->
 <script>/*APP*/</script>
+<!--ART_LATE-->
 </body>
 </html>

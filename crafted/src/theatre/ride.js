@@ -170,6 +170,10 @@ export class Ride {
       this.pool('loco', [600, 560, 1250, 980], -105, '#ffd38a', 0.12, 0.03),
     ];
     this.pools[this.pools.length - 1].loco = true;
+    // the stage's spot: a broad warm pool on the train and the snow round it, carried along with it (the
+    // edges of the frame darken: theatre.html's vignette), so the train is the lit thing on the shelf
+    this.spot = this.pool('loco', [-420, 330, 1380, 1100], -60, '#ffd7a0', 0.085, 0);
+    this.spot.spot = true;
     // steam: the cotton puffs
     this.puffs = [];
     const puffTex = meta.puffs.map((n) => st.tex[n]);
@@ -402,6 +406,7 @@ export class Ride {
     this.t += dt;
     const t = this.t, sim = this.sim, st = this.st;
     sim.endHere = this.mode === 'bedtime';  // (the bedtime ride ends at the North Pole: goodnight)
+    if (sim.state === 'wait' && sim.t > 4.9 && this.hooks.artReady && !this.hooks.artReady()) sim.t = 4.9;   // all aboard, waiting on the art
     if (sim.state === 'title' && this.hooks.started && this.hooks.started() && sim.t > AUTO_BOARD) {
       if (this.hooks.autoBoard) this.hooks.autoBoard(); else sim.board();   // (the page punches the ticket first)
     }
@@ -425,7 +430,7 @@ export class Ride {
       if (this.wasInT && !inT && sim.r > T.r1 - 13) for (let i = 0; i < 3; i++) this.spawnPuff('chuff', 1);   // out it comes
       this.wasInT = inT;
       const lampIn = sim.r > T.r0 - 22 && sim.r < T.r1 - 22;
-      for (const p of this.pools) if (p.loco) p.m.visible = !lampIn;
+      for (const p of this.pools) if (p.loco || p.spot) p.m.visible = !lampIn;
     }
     if (sim.v > 4 && this.dist - this.lastClick > 420) { this.lastClick = this.dist; this.snd.click(); }
     if (!moving && prev === this.dist) {

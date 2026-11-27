@@ -23,7 +23,7 @@ const KEY = new THREE.Vector3(-0.55, 0.62, 0.56).normalize();
 const HAZE = new THREE.Color().setRGB(0.15, 0.2, 0.36, THREE.SRGBColorSpace);
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const FRAG = `
-uniform sampler2D map; uniform vec3 tint; uniform float opacity, relief, haze, shadeMul, edge; uniform vec3 hazeColor, lightDir; uniform vec2 texel;
+uniform sampler2D map; uniform vec3 tint; uniform float opacity, relief, haze, shadeMul, edge, soft; uniform vec3 hazeColor, lightDir; uniform vec2 texel;
 varying vec2 vUv;
 float hc;
 // the height the relief is read from: the art's brightness; at the cut edge it falls away with the
@@ -34,7 +34,7 @@ void main(){
   vec2 dx = dFdx(vUv), dy = dFdy(vUv);
   dx *= 1.6 * max(1.0, texel.x / max(length(dx), 1e-7));
   dy *= 1.6 * max(1.0, texel.y / max(length(dy), 1e-7));
-  vec4 c = texture2D(map, vUv);
+  vec4 c = texture2D(map, vUv, soft);      // (soft: out of focus, a miniature's shallow depth of field)
   hc = dot(c.rgb, vec3(0.299, 0.587, 0.114));
   float gx = ht(vUv + dx) - ht(vUv - dx);
   float gy = ht(vUv + dy) - ht(vUv - dy);
@@ -45,6 +45,16 @@ void main(){
   col = mix(col, hazeColor, haze);
   gl_FragColor = linearToOutputTexel(vec4(col, c.a * opacity));
 }`;
+
+// a miniature's shallow depth of field: the train's plane sharp, the far backdrop and the pieces close
+// to the lens a little soft (a mip bias: free to draw). The sky and what hangs from the fly stay crisp,
+// and so does the giant tree the finale is built round.
+function softOf(L) {
+  if (L.zoom || /sky|star|moon|ribbon|giant_tree/.test(L.name)) return 0;
+  if (L.z < -290) return Math.min(1, (-L.z - 290) / 380) * 1.4;
+  if (L.z > 60) return Math.min(1, (L.z - 60) / 60) * 1.8;
+  return 0;
+}
 
 export const lin = (t) => new THREE.Color().setRGB(t[0], t[1], t[2], THREE.SRGBColorSpace);
 
@@ -107,35 +117,72 @@ export class Stage {
 
   wpp(z) { return this.world(1001, 540, z)[0] - this.world(1000, 540, z)[0]; }   // world units per frame px
 
+  // the art: what has come (the early art: the show can start) is loaded now; the rest gets a placeholder
+  // texture whose materials stay hidden until its picture arrives (more(), when the late art script runs)
   async load() {
     const loader = new THREE.TextureLoader();
     const names = new Set(this.data.pieces.map((p) => p.img));
     for (const p of this.data.meta.puffs) names.add(p);
     for (const p of Object.values(this.data.meta.fx || {}).flat()) names.add(p);
-    this.tex = {};
+    this.tex = {}; this.pending = new Set();
     await Promise.all([...names].map((n) => new Promise((res, rej) => {
-      loader.load(this.images[n], (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; this.tex[n] = t; res(); }, undefined, () => rej(new Error('art ' + n)));
+      if (!this.images[n]) {
+        const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+        t.userData.pending = true; t.userData.mats = []; t.userData.texel = new THREE.Vector2(1 / 1024, 1 / 1024);
+        this.tex[n] = t; this.pending.add(n); res(); return;
+      }
+      loader.load(this.images[n], (t) => {
+        t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+        t.userData.texel = new THREE.Vector2(1 / t.image.width, 1 / t.image.height);
+        this.tex[n] = t; res();
+      }, undefined, () => rej(new Error('art ' + n)));
     })));
   }
 
+  // the late art has come: fill in the placeholders (resolves when every picture is in)
+  more() {
+    const waits = [];
+    for (const n of [...this.pending]) {
+      if (!this.images[n]) continue;
+      const t = this.tex[n], img = new Image();
+      waits.push(new Promise((res) => {
+        img.onload = () => {
+          t.image = img; t.needsUpdate = true; t.userData.pending = false;
+          t.userData.texel.set(1 / img.width, 1 / img.height);
+          for (const m of t.userData.mats) m.visible = true;
+          this.pending.delete(n); res();
+        };
+        img.onerror = () => { this.pending.delete(n); res(); };
+      }));
+      img.src = this.images[n];
+    }
+    return Promise.all(waits);
+  }
+
+  // a material on a texture still to come stays hidden till it comes
+  track(m, tex) {
+    if (tex && tex.userData.pending) { m.visible = false; tex.userData.mats.push(m); }
+    return m;
+  }
+
   material(tex, L, lk, shadeMul = 1) {
-    return new THREE.ShaderMaterial({
+    return this.track(new THREE.ShaderMaterial({
       uniforms: {
         map: { value: tex }, tint: { value: lin(L.tint) }, opacity: { value: L.opacity ?? 1 },
         relief: { value: L.zoom ? Math.min(lk.relief, 0.12) : lk.relief },   // close up the photo carries its own texture; strong relief draws its bevels as lines
         haze: { value: lk.haze }, hazeColor: { value: HAZE }, lightDir: { value: KEY }, shadeMul: { value: shadeMul },
-        edge: { value: L.zoom ? 0 : 1 },   // (and a close-up piece gets a gentler relief: see material())
-        texel: { value: new THREE.Vector2(1 / ((tex && tex.image && tex.image.width) || 1024), 1 / ((tex && tex.image && tex.image.height) || 1024)) },
+        edge: { value: L.zoom ? 0 : 1 }, soft: { value: softOf(L) },   // (and a close-up piece gets a gentler relief: see material())
+        texel: { value: (tex && tex.userData.texel) || new THREE.Vector2(1 / ((tex && tex.image && tex.image.width) || 1024), 1 / ((tex && tex.image && tex.image.height) || 1024)) },
       },
       vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    });
+    }), tex);
   }
 
   basic(tex, L) {
-    return new THREE.MeshBasicMaterial({
+    return this.track(new THREE.MeshBasicMaterial({
       map: tex, transparent: true, depthWrite: false, color: lin(L.tint), opacity: L.opacity ?? 1,
       blending: L.add ? THREE.AdditiveBlending : THREE.NormalBlending,
-    });
+    }), tex);
   }
 
   // texture residency: each texture belongs to the sets and rows that use it ('*' = always needed); the
@@ -252,11 +299,12 @@ export class Stage {
     const card = new THREE.Group(), main = new THREE.Mesh(geo, mat);
     main.userData.L = L; main.userData.pick = !L.shadow && !L.add;    // a tap can find it (src/theatre/pokes.js)
     card.add(this.add(L.z, main));
-    if (!L.shadow && !L.add && lk.thick > 0) {           // the card's cut edge: darkened copies behind it, one draw
-      const k = Math.max(3, Math.ceil(lk.thick / 0.9));
-      const em = new THREE.MeshBasicMaterial({ map: tex, color: lin(L.tint).multiplyScalar(0.4), transparent: true, depthWrite: false, alphaTest: 0.35 });
+    const thick = lk.thick * Math.max(0, 1 - softOf(L) / 1.6);   // (out of focus, a card's crisp cut edge would give it away)
+    if (!L.shadow && !L.add && thick > 0.4) {             // the card's cut edge: darkened copies behind it, one draw
+      const k = Math.max(3, Math.ceil(thick / 0.9));
+      const em = this.track(new THREE.MeshBasicMaterial({ map: tex, color: lin(L.tint).multiplyScalar(0.4), transparent: true, depthWrite: false, alphaTest: 0.35 }), tex);
       const inst = new THREE.InstancedMesh(geo, em, k), m4 = new THREE.Matrix4();
-      for (let i = 1; i <= k; i++) inst.setMatrixAt(i - 1, m4.makeTranslation(0, 0, (-lk.thick * i) / k));
+      for (let i = 1; i <= k; i++) inst.setMatrixAt(i - 1, m4.makeTranslation(0, 0, (-thick * i) / k));
       inst.frustumCulled = false;                        // (its geometry may bend to the line after this)
       card.add(this.add(L.z - 1e-4, inst));
     }
