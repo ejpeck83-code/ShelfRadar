@@ -1,8 +1,14 @@
 # North Pole Express
 
-> **New: the crafted diorama build.** `crafted/` has the same ride in a handmade night-diorama look
-> (cardboard, felt, paper, cotton, craft sticks), in WebGL for a phone, tablet, Pi-class board or computer.
-> Open `crafted/dist/index.html`. See `crafted/README.md` and `crafted/docs/ART_SYSTEM.md`.
+> **The papercraft theatre** is the main build now: the whole ride as a layered, photographed
+> papercraft stage (felt, card, cotton, craft sticks) in the browser, made for a toddler to watch and
+> tap. Punch the ticket, tap anything on the stage, hot cocoa in the coach, and Santa's sleigh across
+> the moon at the end of the line; a three-minute bedtime ride that ends with goodnight, or the long way.
+> Play `crafted/dist/theatre_single.html` (one file, open it in a browser). How it is built:
+> `crafted/docs/THEATRE.md`; the art pipeline: `crafted/theatre/pipeline/README.md`.
+>
+> Below it, in this repository: the original ESP32 sketch (this README) and a 3D WebGL take on the
+> same ride (`crafted/README.md`).
 
 **A Christmas Eve steam train ride on a 64×64 colour OLED and an ESP32-C3.** A mod of
 [Voxel Flight](https://github.com/lewtheegg/voxel-flight) by lewtheegg: same voxel renderer, same
