@@ -63,7 +63,7 @@ for (const [where, name, want, pic] of T) {
     mesh.geometry.computeBoundingBox();
     const box = mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
     const c = box.getCenter(new mesh.position.constructor());
-    if (/^N68_/.test(name)) c.x = box.min.x + (box.max.x - box.min.x) * 0.3;   // (the flying card: the sleigh, not the gap before the team)
+    if (/^N68_/.test(name)) { c.x = box.min.x + (box.max.x - box.min.x) * 0.24; c.y = box.min.y + (box.max.y - box.min.y) * 0.32; }   // (the flying card: the sleigh, not the gap before the team)
     if (/^c_\w+_body$|^N66_santa_sit$|^p_(lady|gentleman|grandma)_body$/.test(name)) c.y = box.max.y - (box.max.y - box.min.y) * 0.2;   // (seated: the face, clear of the mug or the sleigh's side)
     c.project(N.camera);
     const x = (c.x + 1) / 2 * innerWidth, y = (1 - c.y) / 2 * innerHeight;

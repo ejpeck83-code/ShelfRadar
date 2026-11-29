@@ -98,11 +98,13 @@ def portal_at(tag, cx, bottom, flip):
     sx = portal.width - split_x if flip else split_x
     x0, y0 = cx - PW / 2, bottom - PH
     lft, rgt = img.crop((0, 0, sx, img.height)), img.crop((sx, 0, img.width, img.height))
-    # the train goes in: the near half is the one it passes in front of (left at the entry, right at the exit)
-    zl, zr = (-113, -105) if not flip else (-105, -113)
+    # the train goes in: the whole stone frame is in front of it (it only shows through the opening,
+    # never across the stones), with the tunnel's dark behind it and a shade over it in the opening
+    zl, zr = -105, -105
     C.piece('P40_%s_l' % tag, lft, [x0, y0, x0 + sx * SC, bottom], zl, ROCK_T, shadow_gap=10)
     C.piece('P40_%s_r' % tag, rgt, [x0 + sx * SC, y0, x0 + PW, bottom], zr, ROCK_T, shadow_gap=10)
     C.piece('P40_%s_dark' % tag, d, [x0, y0, x0 + PW, bottom], -116, (0.16, 0.17, 0.28), shadow_on=False)
+    C.piece('P40_%s_shade' % tag, d, [x0, y0, x0 + PW, bottom], -107.5, (0.12, 0.13, 0.22), shadow_on=False, opacity=0.6)
     ic = cut('icicles_b')
     iw = PW * 0.86
     C.piece('P40_%s_icicles' % tag, ic, [cx - iw / 2, y0 + 26, cx + iw / 2, y0 + 26 + iw * ic.height / ic.width], -104.9, (0.86, 0.9, 1.0), shadow_gap=8)

@@ -20,6 +20,8 @@ export const FINALE = 28;                   // seconds after arriving: the curta
 export const FLYBY_R = R.TUNDRA + 50, FLYBY_LEN = 9, FLYBY_V = 12;   // Santa flies over: where, how long, how slow
 export const COCOA_R = 700, COCOA_LEN = 17.4, COCOA_V = 4;   // hot cocoa in the coach: where, how long, how slow
 const BRAKE = 5;                            // cm/s^2, stopping for the herd
+export const CLIMB_HURRY = 1.9;             // the long climb: this much quicker than the 3D game's crawl
+export const BOOST = 2.4;                   // a held → fast-forwards the ride this much
 
 export class RideSim extends Sim {
   start(seed) {
@@ -40,7 +42,13 @@ export class RideSim extends Sim {
     if (r > FLYBY_R) this.done.add('flyby');
   }
 
+  targetSpeed(r, slope) {
+    const t = super.targetSpeed(r, slope);
+    return r > R.CLIMB && r < R.CREST ? t * CLIMB_HURRY : t;
+  }
+
   step(dt) {
+    if (this.boost && this.state === 'run') dt *= BOOST;   // (a grown-up holding →: everything along the line comes sooner)
     if (this.state === 'arrived') {          // a longer stay: the celebration
       this.t += dt;
       if (this.t > 4) this.fire('arrival-bell');

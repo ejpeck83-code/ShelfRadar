@@ -166,7 +166,10 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyC') cycleView();
   else if (e.code === 'KeyM') { sound.init(); sound.toggleMusic(); menuState(); }
   else if (e.code === 'Escape') openMenu(false);
+  else if (e.code === 'ArrowRight') ride.sim.boost = true;       // hold → : faster
 });
+window.addEventListener('keyup', (e) => { if (e.code === 'ArrowRight') ride.sim.boost = false; });
+window.addEventListener('blur', () => { ride.sim.boost = false; });
 document.addEventListener('pointerdown', (e) => {
   if (e.target.closest && e.target.closest('#grownup, #menu, #goodnight, #whose')) return;
   if (!$('menu').hidden) { openMenu(false); return; }            // (a tap off the card puts it away)
