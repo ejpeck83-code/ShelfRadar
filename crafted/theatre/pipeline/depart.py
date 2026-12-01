@@ -21,7 +21,8 @@ for i, x0, h, z in HOUSES:
 
 # ---- the station: the felt station with the name board, its base on the deck ----
 st = cut('u10_depart_station')
-SX0, SX1, SB = 1004, 1892, 858
+SX0, SX1 = 1004, 1892
+SB = deck_y(-200) + 3                                   # its foot on the platform deck at its own depth (it was 858, under the deck: the wall showed below the planks from a low camera)
 sh = (SX1 - SX0) * st.height / st.width
 D.piece('D06_station', st, [SX0, SB - sh, SX1, SB], -200, (0.86, 0.8, 0.86), core=(160, 120, 80), glow='station', shadow_gap=40)
 
@@ -47,13 +48,14 @@ def traveller(who, cx, height, z):
     e['stand'] = True
 
 
-traveller('lady', 1600, 236, -160)          # right of the name board, so it shows over their heads
-traveller('gentleman', 1716, 256, -159)
-traveller('grandma', 1832, 226, -158)
-
+# (only kids ride this train, so no grown-ups on the platform: the 4 children are laid out by export,
+#  right of the name board. traveller() stays for the pictures' rigs.)
 D.stand('D08q_clock', cut('dprop_clock'), 1222, 334, -161, gap=30)
-D.stand('D08q_trolley', cut('dprop_trolley'), 1360, 150, -156, gap=14)
-D.stand('D08q_tree', cut('dprop_xmas_tree'), 1470, 150, -157, gap=16, glow='bulbs')
+# the luggage trolley and the little tree under the name board (it's 1327-1574 on the frame, its foot at
+# 666): short enough to clear it, and set back by the station wall so the camera's moves don't slide them
+# up over it
+D.stand('D08q_trolley', cut('dprop_trolley'), 1405, 118, -187, gap=14)
+D.stand('D08q_tree', cut('dprop_xmas_tree'), 1505, 118, -188, gap=16, glow='bulbs')
 
 # ---- the near snow: a post box out in the drifts, the fence, the felt trees framing the scene ----
 pb = cut('dprop_postbox')

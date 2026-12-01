@@ -203,19 +203,15 @@ for who in ('conductor', 'child_red', 'child_green'):
 # the front's eave, and read as a broken card beside it
 skip.update(('L06b_side', 'L06c_roofside'))
 dskip = set()
-# the town's station: the grown-ups see the children off (they stay on the platform and wave); the two
-# children board, and they're the ones who step off at the North Pole (ride.js alight)
-for k, who in enumerate(('child_red', 'child_green')):
-    L = dict(by['L08p_' + who])
-    x0, y0, x1, y1 = L['rect']
-    dx = (1572, 1690)[k] - x0 if who == 'child_red' else (1690 - x0)
-    dy = 842 - y1 + (by['L08p_' + who]['rect'][3] - y1)
-    L['rect'] = [x0 + dx, y0 + dy, x1 + dx, y1 + dy]; L['z'] = -155.5 + 0.5 * k
-    puppet(who, L, pup[who], 'depart', 'D08p_', {'board': k}, '_d')
+# the town's station: only children (no grown-ups on this train). All 4 wait right of the station's name
+# board (1327-1574 on the frame), set back by the station wall (z near its -200, so the camera's moves
+# don't slide them over the board); they board in order, and they're the ones who step off at the North
+# Pole (ride.js alight)
+from craftlib import deck_y
 
 
 def kid_at(who, cx, z, body_h=168, feet=842):
-    """A new child's posed picture, laid out standing with their body body_h frame px tall at cx."""
+    """A child's posed picture, laid out standing with their body body_h frame px tall at cx."""
     R = pup[who]; body = Image.open('parts/%s_body.png' % who)
     sc = body_h / body.height
     x0 = cx - (R['offset'][0] + body.width / 2) * sc
@@ -223,15 +219,14 @@ def kid_at(who, cx, z, body_h=168, feet=842):
     return {'rect': [x0, y1 - R['size'][1] * sc, x0 + R['size'][0] * sc, y1], 'z': z, 'tint': by['L08p_child_red']['tint']}
 
 
-# the other two children (kids_cut.py): they board at the town too, and step off at the North Pole
-for k, (who, cx) in enumerate((('child_mustard', 1806), ('child_blue', 1892))):
-    puppet(who, kid_at(who, cx, -155 + 0.5 * k), pup[who], 'depart', 'D08p_', {'board': 2 + k}, '_d')
+KIDS = ('child_red', 'child_green', 'child_mustard', 'child_blue')
+for k, who in enumerate(KIDS):
+    z = -189 + 0.6 * k
+    bh = 150 if who in ('child_red', 'child_green') else 156
+    puppet(who, kid_at(who, (1622, 1700, 1778, 1856)[k], z, bh, deck_y(z)), pup[who], 'depart', 'D08p_', {'board': k}, '_d')
+# (the 2 newer children also step off at the North Pole, with the 2 already there)
+for k, who in enumerate(('child_mustard', 'child_blue')):
     puppet(who, kid_at(who, (1838, 1918)[k], -157.5 + 0.5 * k), pup[who], 'arrive', 'L08p_')
-for k, who in enumerate(('lady', 'gentleman', 'grandma')):
-    bname = puppet(who, dby['D08p_' + who], TRV[who], 'depart', 'D08p_')
-    dskip.add('D08p_' + who)
-    sh = dict(dby['D08p_%s_shadow' % who]); sh['img'] = art_of(sh); sh['parent'] = bname; sh['set'] = 'depart'
-    scene.append(sh); dskip.add(sh['name'])
 ELV = json.load(open('parts/elves.json'))
 tby = {l['name']: l for l in json.load(open('layers_town/layout.json'))['layers']}
 for pre, tag in (('N62p_', ''), ('N62f_', '_f')):  # the North Pole's elves: by the workshop, round the giant tree

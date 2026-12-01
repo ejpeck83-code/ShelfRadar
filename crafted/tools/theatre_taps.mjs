@@ -29,7 +29,7 @@ await page.waitForFunction(() => window.NPT.ride.state === 'wait', null, { timeo
 out.afterPunch = await page.evaluate(() => [window.NPT.ride.state, window.NPT.ticket.state, document.getElementById('title').classList.contains('gone')]);
 // the taps: [route cm (or 'boarding' / 'arrived'), piece name, expected kind, picture?]
 const T = [
-  ['boarding', 'p_grandma_body', 'grownup', 'grandma'], ['boarding', 'D08q_clock', 'clock'], ['boarding', 'D10f_postbox', 'solid'],
+  ['boarding', 'p_child_blue_d_body', 'child', 'grandma'], ['boarding', 'D08q_clock', 'clock'], ['boarding', 'D10f_postbox', 'solid'],
   [430, 'F25_rabbit', 'rabbit', 'rabbit'], [430, 'F25_deer', 'deer'], [650, 'F26_fox', 'fox'], [1490, 'F27_owl', 'owl', 'owl'],
   [3270, 'K41_snowman', 'snowman'], [3500, 'K41_seal', 'seal'], [3890, 'T53_igloo', 'building'],
   [4870, 'N61_workshop', 'building', 'workshop'], ['arrived', 'p_conductor_body', 'conductor'], ['arrived', 'p_child_red_body', 'child', 'child'],
