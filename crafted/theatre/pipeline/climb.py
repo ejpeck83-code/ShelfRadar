@@ -79,6 +79,23 @@ back('C42_rock_4', rocks[4], 700, 100, -146, 6.3)
 back('C42_rock_6', rocks[6], 200, 130, -160, 8.3)
 back('C42_rock_2', rocks[2], 1100, 150, -176, 11.7)
 
+
+def deepen(img, px):
+    """A strip of felt carried on down by px: each column's lowest opaque run continued with the felt
+    above it (mirrored), so the strip has no bottom edge to show."""
+    a = np.asarray(img.convert('RGBA'))
+    H, W = a.shape[:2]
+    out = np.zeros((H + px, W, 4), np.uint8); out[:H] = a
+    op = a[..., 3] > 200
+    for x in range(W):
+        ys = np.where(op[:, x])[0]
+        if not len(ys) or ys.max() < H - 3:
+            continue
+        top = ys.min(); band = a[top:H, x]
+        reps = np.concatenate([band[::-1], band] * (px // max(1, 2 * len(band)) + 1))[:px]
+        out[H:, x] = reps; out[H:, x, 3] = a[H - 1, x, 3]
+    return Image.fromarray(out)
+
 # ---- the tunnel ----
 C.set = 'tunnel'
 portal, hole = cut('portal'), Image.open('parts/portal_hole.png')
@@ -98,13 +115,14 @@ def portal_at(tag, cx, bottom, flip):
     sx = portal.width - split_x if flip else split_x
     x0, y0 = cx - PW / 2, bottom - PH
     lft, rgt = img.crop((0, 0, sx, img.height)), img.crop((sx, 0, img.width, img.height))
-    # the train goes in: the whole stone frame is in front of it (it only shows through the opening,
-    # never across the stones), with the tunnel's dark behind it and a shade over it in the opening
-    zl, zr = -105, -105
+    # the train runs in front of the near pier (the one it comes from), into the dark of the opening,
+    # and behind the far pier into the mountain: the near pier stands behind the rails, the far one in
+    # front of the train. Way in: the near pier is the left one; way out (flipped): the right one.
+    zl, zr = (-105, -114.5) if flip else (-114.5, -105)
     C.piece('P40_%s_l' % tag, lft, [x0, y0, x0 + sx * SC, bottom], zl, ROCK_T, shadow_gap=10)
     C.piece('P40_%s_r' % tag, rgt, [x0 + sx * SC, y0, x0 + PW, bottom], zr, ROCK_T, shadow_gap=10)
     C.piece('P40_%s_dark' % tag, d, [x0, y0, x0 + PW, bottom], -116, (0.16, 0.17, 0.28), shadow_on=False)
-    C.piece('P40_%s_shade' % tag, d, [x0, y0, x0 + PW, bottom], -107.5, (0.12, 0.13, 0.22), shadow_on=False, opacity=0.6)
+    C.piece('P40_%s_shade' % tag, d, [x0, y0, x0 + PW, bottom], -107.5, (0.1, 0.11, 0.2), shadow_on=False, opacity=0.82)
     ic = cut('icicles_b')
     iw = PW * 0.86
     C.piece('P40_%s_icicles' % tag, ic, [cx - iw / 2, y0 + 26, cx + iw / 2, y0 + 26 + iw * ic.height / ic.width], -104.9, (0.86, 0.9, 1.0), shadow_gap=8)
@@ -199,8 +217,8 @@ for sgn, r_edge, big in ((-1, PLUNGE[0], cut('forest_rock_big2')), (1, PLUNGE[1]
     C.piece('P44_bank_rock_%d' % sgn, big, at_h(big, ex + sgn * 30, 903 - lift + deep + 30, deep + 120), -96, ROCK_T, shadow_gap=14, flip=sgn > 0)
     nx = px_at(XL + (ex - 926) * 0.4677, 96)[0]
     C.piece('P44_bank_fir_%d' % sgn, snowfir, at_h(snowfir, nx + sgn * 40, 1330 - lift * 1.15, 520), 98, (0.62, 0.64, 0.84), shadow_gap=24, flip=sgn < 0)
-    dr = cut('felt_drift_%d' % (2 if sgn < 0 else 1))             # a felt drift close to the lens over the cut snow
-    dw = 760
+    dr = deepen(cut('felt_drift_%d' % (2 if sgn < 0 else 1)), 260)   # a felt drift close to the lens over the cut snow
+    dw = 760                                                          # (its felt carried on down past the frame's foot)
     C.piece('P44_bank_drift_%d' % sgn, dr, [nx - dw / 2 + sgn * 120, 1010 - lift * 1.1, nx + dw / 2 + sgn * 120, 1010 - lift * 1.1 + dw * dr.height / dr.width],
             100, (0.74, 0.75, 0.92), shadow_gap=26, flip=sgn > 0)
     C.piece('P44_bank_rock2_%d' % sgn, cut('forest_rock_small2'), at_h(cut('forest_rock_small2'), px_at(XL + (ex - 926) * 0.4677, 40)[0] + sgn * 30, 1060 - lift * 1.08, 110), 40,

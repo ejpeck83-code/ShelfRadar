@@ -808,7 +808,9 @@ export class Ride {
     const F = this.finaleCam, k = F ? (sim.state === 'fade' || sim.state === 'goodnight' ? 1 : sim.state === 'arrived' ? smooth(CELEBRATE_AT, CELEBRATE_AT + 6, sim.t) : 0) : 0;
     // goodnight: the camera slowly rises; the town and the tree slide down out of the frame and leave the
     // moon and the stars (they hang from the fly, so they stay)
-    const rise = sim.state === 'goodnight' ? 260 * smooth(1, 18, sim.t) : 0;
+    // (a tall screen sees more of the stage above and below, so it rises further to clear the presents)
+    const tall = typeof innerWidth === 'number' ? Math.max(1, 1.1 * innerHeight / innerWidth) : 1;
+    const rise = sim.state === 'goodnight' ? 260 * tall * smooth(1, 18, sim.t) : 0;
     let focusT = null;                                   // narrow screens, celebrating: turn to the giant tree
     if (F && k > 0.05) {
       const p = this.tree.group.getWorldPosition(new THREE.Vector3());

@@ -10,6 +10,7 @@ python3 key.py raw/05_stars.webp cut/05_stars.png
 python3 key.py raw/u01_loco_body.png cut/u01_loco_body.png
 python3 key.py raw/u02_wheels.png cut/u02_wheels.png
 python3 key.py raw/u03_coach.png cut/u03_coach.png
+python3 coach_kids.py                                    # kids in all 6 of the coach windows
 python3 key.py raw/u04_conductor.png cut/u04_conductor.png
 python3 key.py raw/u05_children.png cut/u05_children.png --keepholes
 python3 key.py raw/u06_fg_trees.png cut/u06_fg_trees.png --keepholes

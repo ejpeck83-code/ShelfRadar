@@ -142,6 +142,9 @@ def gorge_and_banks(set_name, span_px):
         F.piece('%s_fir_%d' % (set_name, sgn), snowfir, at_h(snowfir, nx + sgn * 20, 1196, 380), 98, (0.62, 0.64, 0.84), shadow_gap=24, flip=sgn < 0)
         F.piece('%s_rock_%d' % (set_name, sgn), rock_b, at_h(rock_b, px_at(XL + (ex - 926) * 0.4677, -96)[0] + sgn * 40, 1010, 150), -96,
                 PROP_T, shadow_gap=14, flip=sgn < 0)
+        # (a big snowy boulder right at the lens, its foot below the frame, over the snow rows' cut ends)
+        F.piece('%s_boulder_%d' % (set_name, sgn), rock_b, at_h(rock_b, nx - sgn * 30, 1400, 470), 99, (0.66, 0.68, 0.86),
+                shadow_gap=24, flip=sgn > 0)
         F.piece('%s_rock2_%d' % (set_name, sgn), rock_s, at_h(rock_s, px_at(XL + (ex - 926) * 0.4677, 40)[0] + sgn * 30, 1060, 120), 40,
                 PROP_T, shadow_gap=16, flip=sgn > 0)
 

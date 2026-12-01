@@ -130,18 +130,20 @@ export class Cocoa {
       }
       C.group.visible = see && on && T >= POT_IN - 0.4 && T < end + POT_OUT + 0.8;
       // the rest of the crew along the aisle with him (where he was, or will be, a moment before or after,
-      // a step ahead or behind him): the tray penguin ahead, the jar and towel penguins behind
+      // a step ahead or behind him): the tray penguin half a serve ahead (between this cup and the next, and
+      // off out of the front door before the last pour, so he never stands past the end of the car), the
+      // jar and towel penguins behind
       const walkX = (Tq) => {
         if (Tq < SERVE0) return xin + (pourX(0) - xin) * smooth(POT_IN - 0.4, SERVE0, Tq);
         if (Tq < end) { const i = Math.min(this.folk.length - 1, Math.floor((Tq - SERVE0) / SERVE)), u = Tq - SERVE0 - i * SERVE, from = i ? pourX(i - 1) : pourX(0); return from + (pourX(i) - from) * smooth(0, 0.6, u); }
         const u = smooth(end, end + POT_OUT + 0.7, Tq), x0 = pourX(this.folk.length - 1); return x0 + (xout - x0) * u;
       };
       this.crew.forEach((n, j) => {
-        const Tq = T + [0.3, -0.35, -0.7][j];
+        const Tq = T + [0.5 * SERVE, -0.35, -0.7][j];
         n.group.visible = see && on && Tq >= POT_IN - 0.4 && Tq < end + POT_OUT + 0.8;
         if (!n.group.visible) return;
         const a = walkX(Tq + 0.05) !== walkX(Tq) ? 1 : 0;              // (walking: a waddle)
-        n.group.position.x = walkX(Tq) + [150, -150, -290][j] * w;
+        n.group.position.x = walkX(Tq) + [0, -150, -290][j] * w;
         n.group.position.y = n.base.y + a * Math.abs(Math.sin(t * 9 + j * 1.3)) * 4 * w;
         n.group.rotation.z = a * 0.05 * Math.sin(t * 9 + j * 1.3) + 0.01 * Math.sin(t * 1.4 + j);
       });
