@@ -408,6 +408,26 @@ for f, s in need.items():
     shrunk += 1
 print('textures shrunk', shrunk)
 
+# foot: the clear margin under a piece's artwork, as a fraction of its height (the engine stands the
+# artwork's real bottom on the floor, not the bottom of its picture: src/theatre/stage.js ground())
+def ground_line(z):
+    return 540 + 363 * 910 / (800 - z)
+
+
+feet = {}
+for p in scene:
+    if 'rect' not in p or p.get('car') or p.get('row') or p.get('shadow') or p.get('add'):
+        continue
+    near = 12 if p.get('parent') else 45                     # (a part: only one with its own feet on the ground line)
+    if not ((p.get('stand') and not p.get('parent')) or (p.get('set') and -470 <= p['z'] <= -128 and abs(p['rect'][3] - ground_line(p['z'])) <= near)):
+        continue
+    if p['img'] not in feet:
+        a = Image.open(os.path.join(ART, p['img'])).convert('RGBA').getchannel('A').point(lambda v: 255 if v > 128 else 0)
+        box = a.getbbox()
+        feet[p['img']] = round((a.height - box[3]) / a.height, 4) if box else 0
+    if feet[p['img']] > 0:
+        p['foot'] = feet[p['img']]
+
 json.dump({'meta': meta, 'pieces': scene}, open(OUT + '/scene.json', 'w'), indent=1)
 size = sum(os.path.getsize(os.path.join(ART, f)) for f in os.listdir(ART))
 print(len(scene), 'pieces,', len(os.listdir(ART)), 'images,', round(size / 1048576, 1), 'MB')

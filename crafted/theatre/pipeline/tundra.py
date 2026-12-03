@@ -61,7 +61,7 @@ def at_h(img, cx, bottom, h):
 FOLK_T = (0.82, 0.82, 0.94)
 # ---- the camp: an igloo on the snow beyond the line, an inukshuk and a fox by it ----
 T.set = 'tundra_camp'
-T.piece('T53_igloo', igloo, at_w(igloo, 1420, 846, 270), -296, (0.7, 0.72, 0.9), shadow_gap=20)
+T.piece('T53_igloo', igloo, at_w(igloo, 1420, 835, 270), -296, (0.7, 0.72, 0.9), shadow_gap=20)
 T.piece('T53_inukshuk', inuk, at_h(inuk, 1880, 958, 200), -44, FOLK_T, shadow_gap=14)
 T.piece('T53_fox', fox, at_w(fox, 700, 952, 230), -48, FOLK_T, shadow_gap=12, shadow_parent=True,
         anim={'walk': {'span': 320, 'speed': 70}})

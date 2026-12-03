@@ -107,8 +107,8 @@ F.piece('F25_rabbit', cut('wood_rabbit'), at_h(cut('wood_rabbit'), 1350, ground(
         anim={'hop': {'span': 260, 'speed': 0.55}})
 F.set = 'forest_stump'
 st = cut('forest_stump_big')
-F.piece('F26_stump', st, at_h(st, 1900, ground(-170) + 10, 130), -170, PROP_T, shadow_gap=14)
-F.piece('F26_fox', cut('wood_fox'), at_h(cut('wood_fox'), 1730, ground(-168) + 10, 170), -168, WOOD_T, shadow_gap=14, shadow_parent=True,
+F.piece('F26_stump', st, at_h(st, 1900, ground(-170) - 3, 130), -170, PROP_T, shadow_gap=14)
+F.piece('F26_fox', cut('wood_fox'), at_h(cut('wood_fox'), 1730, ground(-168) - 1, 170), -168, WOOD_T, shadow_gap=14, shadow_parent=True,
         anim={'bob': {'phase': 0.9}})
 lg = cut('forest_log')
 F.piece('F26_log', lg, at_h(lg, 1500, 1036, 120), 70, PROP_T, shadow_gap=18)

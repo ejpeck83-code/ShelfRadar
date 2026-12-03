@@ -18,6 +18,10 @@ import * as THREE from 'three';
 export const FRAME_W = 1920, FRAME_H = 1080, FOV = 30, CAMZ = 800;
 export const HERO_POS = new THREE.Vector3(-160, 100, CAMZ);
 export const HERO_AIM = new THREE.Vector3(0, 0, -200);
+// the ground line the set pieces were laid out on (frame y at depth z: theatre/pipeline ground()), and the
+// depths the stage floor covers (src/theatre/floor.js)
+export const GROUND = (z) => 540 + (363 * 910) / (800 - z);
+export const GROUND_Z = [-470, -128];
 
 const KEY = new THREE.Vector3(-0.55, 0.62, 0.56).normalize();
 const HAZE = new THREE.Color().setRGB(0.15, 0.2, 0.36, THREE.SRGBColorSpace);
@@ -236,10 +240,64 @@ export class Stage {
     return this.world(d.xa ?? (d.x0 + d.x1) / 2, d.y, d.zf)[1];
   }
 
+  // the stage floor's height at depth z (src/theatre/floor.js lays it out level from the same line)
+  groundY(z) { return this.world(960, GROUND(z), z)[1]; }
+
+  // How far each piece moves up or down to stand on its floor (world units; 0 for most). The hero camera
+  // is turned a little, so a level line on the frame slopes in the world: a piece laid out on the ground
+  // line on the left of the frame came out above the floor, one on the right sank into it (the floor
+  // cut off the caribou's hooves). Two kinds stand:
+  //   stand: on its set's deck, the bottom of its artwork (foot: the clear margin under it) on the planks
+  //   on the ground: an unparented set piece laid out on the ground line (within 45 frame px of it) at a
+  //     depth the floor covers keeps its artwork's authored offset from that line, measured at the floor's
+  //     own x (a straight move up or down, so the margin under its artwork doesn't come into it)
+  // Its glow, halo and shadow (named after it) and anything placed on it (on: its name) move with it.
+  heights(pieces) {
+    const lift = new Map();
+    for (const L of pieces) {
+      if (!L.rect || L.parent || L.car || L.row || L.floor || L.fold || L.shadow || L.add || !L.set) continue;
+      const p = this.place(L.rect, L.z), foot = (L.foot || 0) * p.h;
+      const deck = this.sets.get(L.set) && this.sets.get(L.set).decks.find((d) => Math.abs(L.z - d.zf) <= 1);
+      if (deck && Math.abs(L.rect[1] - deck.y) <= 12) {   // the platform's front: its top edge (level: it's a card) at the deck's lip
+        lift.set(L.name, this.deckY(L.set) - (p.cy + p.h / 2));
+        (this.faces ||= new Set()).add(L.name);
+        continue;
+      }
+      if (L.stand) {
+        const up = L.lift ? this.world(0, 540, L.z)[1] - this.world(0, 540 + L.lift, L.z)[1] : 0;
+        lift.set(L.name, this.deckY(L.set) + up + p.h / 2 - p.cy - foot);
+      } else if (L.z >= GROUND_Z[0] && L.z <= GROUND_Z[1] && Math.abs(L.rect[3] - GROUND(L.z)) <= 45) {
+        const cx = (L.rect[0] + L.rect[2]) / 2, g = GROUND(L.z);
+        lift.set(L.name, this.groundY(L.z) - this.world(cx, g, L.z)[1]);   // (a straight move: the artwork keeps its own bottom where it was drawn)
+      }
+    }
+    // a part of a piece with its own feet on the ground line (the sleigh's runners, its team) moves with
+    // the piece and then by the difference the turned camera makes at its own x (tight: within 12 px)
+    const by = new Map(pieces.map((L) => [L.name, L]));
+    const carried = (L) => { let d = 0; for (let q = by.get(L.parent); q; q = by.get(q.parent)) d += lift.get(q.name) || 0; return d; };
+    for (const L of pieces) {
+      if (!L.rect || !L.parent || L.car || L.row || L.shadow || L.add || !(L.z >= GROUND_Z[0] && L.z <= GROUND_Z[1])) continue;
+      if (Math.abs(L.rect[3] - GROUND(L.z)) > 12) continue;
+      const cx = (L.rect[0] + L.rect[2]) / 2, g = GROUND(L.z);
+      lift.set(L.name, this.groundY(L.z) - this.world(cx, g, L.z)[1] - carried(L));
+    }
+    for (let round = 0; round < 2; round++) {   // (twice: the mitten follows the lamp, its shadow the mitten)
+      const bases = [...lift.keys()].sort((a, b) => b.length - a.length);
+      for (const L of pieces) {
+        if (lift.has(L.name) || L.car || L.row) continue;
+        const base = L.on || bases.find((b) => L.name.startsWith(b + '_'));
+        if (!base || !lift.has(base)) continue;
+        if ((by.get(base) || {}).parent === L.parent || (L.on && !L.parent)) lift.set(L.name, lift.get(base));   // (a part's shadow hangs off the same piece)
+      }
+    }
+    return lift;
+  }
+
   build() {
     const pieces = this.data.pieces;
     for (const L of pieces) if (L.floor) this.set(L.set).decks.push(L);
     this.deckL = pieces.find((p) => p.floor);
+    this.lift = this.heights(pieces);
     const blob = document.createElement('canvas'); blob.width = blob.height = 128;
     const g = blob.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -325,6 +383,7 @@ export class Stage {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, L.zf - L.zb), this.material(tex, L, lk, 1.08));
       m.rotation.x = -Math.PI / 2;
       m.position.set((x0 + x1) / 2, y, (L.zf + L.zb) / 2);
+      m.userData.deck = true;            // (src/theatre/blockout.js draws it as a floor)
       parentObj.add(this.add(L.z, m));
       return;
     }
@@ -346,13 +405,13 @@ export class Stage {
     grp.add(card);
     grp.position.set(pv[0], pv[1], L.z);
     const authored = grp.position.clone();
+    grp.position.y += this.lift.get(L.name) || 0;   // on its floor (see heights())
     if (L.stand) {                        // stand on the deck (lift: frame px above it, a stacked present)
       const dy = this.deckY(L.set);
-      const lift = L.lift ? this.world(0, 540, L.z)[1] - this.world(0, 540 + L.lift, L.z)[1] : 0;
-      grp.position.y += dy + lift + p.h / 2 - p.cy;
       if (!L.lift) {                      // and its soft contact shadow
         const cs = new THREE.Mesh(new THREE.PlaneGeometry(p.w * 0.95, 16), new THREE.MeshBasicMaterial({ map: this.blob, color: 0, transparent: true, opacity: 0.55, depthWrite: false }));
         cs.rotation.x = -Math.PI / 2;
+        cs.userData.contact = true;
         cs.position.set(p.cx + 2, dy + 0.2, L.z - 2);
         if (L.board != null) { cs.position.sub(grp.position); grp.add(cs); }   // a traveller takes it along
         else parentObj.add(cs);
@@ -362,6 +421,7 @@ export class Stage {
     if (L.parent) {
       const P = this.nodes.get(L.parent);
       grp.position.copy(authored).sub(P.authored);
+      grp.position.y += this.lift.get(L.name) || 0;
       P.group.add(grp);
     } else {
       if (origin) grp.position.sub(origin);

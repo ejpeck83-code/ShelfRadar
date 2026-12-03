@@ -37,7 +37,8 @@ N.piece('N64_tree', tree, at_h(tree, 1840, ground(-300) + 10, 520), -300, (0.8, 
 # ---- the workshop, its elves, the signpost and the fence ----
 N.set = 'np_workshop'
 ws = cut('u61_workshop')
-N.piece('N61_workshop', ws, [1080, 868 - 800 * ws.height / ws.width, 1880, 868], -270, (0.82, 0.78, 0.86), core=(170, 120, 80),
+WSB = ground(-270) + 2                                    # (its cardboard base on the snow: lower, the floor cut off its doors)
+N.piece('N61_workshop', ws, [1080, WSB - 800 * ws.height / ws.width, 1880, WSB], -270, (0.82, 0.78, 0.86), core=(170, 120, 80),
         glow='workshop', shadow_gap=30)
 EL = json.load(open('parts/elves.json'))
 
@@ -67,7 +68,7 @@ N.piece('N63_pole', post, at_h(post, 1640, 1140, 600), 118, (0.72, 0.7, 0.86), s
 # ---- the end of the line: past the station, the buffer, the giant tree, the town's elves around it
 #      (all off the approved frame to the right; the camera finds them when the town celebrates) ----
 N.set = 'np_finale'
-N.piece('N64_giant_tree', tree, at_h(tree, 2560, ground(-420) + 14, 1500), -420, (0.84, 0.84, 0.94), glow='bulbs', shadow_on=False)   # no shadow thrown on the sky
+N.piece('N64_giant_tree', tree, at_h(tree, 2560, ground(-420) + 2, 1500), -420, (0.84, 0.84, 0.94), glow='bulbs', shadow_on=False)   # no shadow thrown on the sky
 N.piece('N63_buffer', fence, at_h(fence, 2140, ground(-112) + 26, 170), -111, SNOW_T, shadow_gap=16)   # the end of the line
 # (the elves stand either side of Santa's sleigh, which waits under the tree with its team harnessed)
 for i, (who, cx, z) in enumerate((('elf_girl', 1965, -150), ('elf_jolly', 2115, -146), ('elf_dreamy', 3175, -148), ('elf_wink', 3340, -144))):
@@ -190,8 +191,8 @@ TOYS = [('horse', 2232, 100, -150), ('bear', 2318, 100, -150), ('gift_0', 2396, 
         ('ball', 2180, 60, -134), ('gift_1', 2238, 58, -134), ('top', 2296, 66, -134), ('boat', 2360, 70, -134), ('gift_4', 2424, 52, -134)]
 for i, (n, cx, h, z) in enumerate(TOYS):
     img = cut('toy_' + n)
-    # (up on the bank: the near drifts would hide them)
-    N.piece('N67_toy_' + n, img, at_h(img, cx, ground(z) - 10, h), z + i * 0.01, (0.9, 0.88, 0.92), shadow_gap=8, shadow_parent=True,
+    # (on the snow at their own depth: src/theatre/stage.js heights())
+    N.piece('N67_toy_' + n, img, at_h(img, cx, ground(z) + 1, h), z + i * 0.01, (0.9, 0.88, 0.92), shadow_gap=8, shadow_parent=True,
             santa={'toy': i})
 
 # ---- the surprise on the tundra: an elf taking Santa's sleigh out for a test flight (before Santa needs

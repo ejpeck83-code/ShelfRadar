@@ -1724,7 +1724,8 @@
    "body": "conductor",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0019
   },
   {
    "name": "p_conductor_arm_L",
@@ -1849,7 +1850,8 @@
    "body": "child_red",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0027
   },
   {
    "name": "p_child_red_arm_L",
@@ -1932,7 +1934,8 @@
    "body": "child_green",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0027
   },
   {
    "name": "p_child_green_arm_R",
@@ -2016,7 +2019,8 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "depart",
-   "board": 0
+   "board": 0,
+   "foot": 0.0027
   },
   {
    "name": "p_child_red_d_arm_L",
@@ -2100,7 +2104,8 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "depart",
-   "board": 1
+   "board": 1,
+   "foot": 0.0027
   },
   {
    "name": "p_child_green_d_arm_R",
@@ -2184,7 +2189,8 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "depart",
-   "board": 2
+   "board": 2,
+   "foot": 0.0027
   },
   {
    "name": "p_child_mustard_d_arm_L",
@@ -2268,7 +2274,8 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "depart",
-   "board": 3
+   "board": 3,
+   "foot": 0.0027
   },
   {
    "name": "p_child_blue_d_arm_L",
@@ -2351,7 +2358,8 @@
    "body": "child_mustard",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0027
   },
   {
    "name": "p_child_mustard_arm_L",
@@ -2434,7 +2442,8 @@
    "body": "child_blue",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0027
   },
   {
    "name": "p_child_blue_arm_L",
@@ -2517,7 +2526,8 @@
    "body": "elf_jolly",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_workshop"
+   "set": "np_workshop",
+   "foot": 0.0042
   },
   {
    "name": "p_elf_jolly_arm_L",
@@ -2621,7 +2631,8 @@
    "body": "elf_wink",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_workshop"
+   "set": "np_workshop",
+   "foot": 0.0044
   },
   {
    "name": "p_elf_wink_arm_L",
@@ -2725,7 +2736,8 @@
    "body": "elf_girl",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_workshop"
+   "set": "np_workshop",
+   "foot": 0.0042
   },
   {
    "name": "p_elf_girl_arm_L",
@@ -2829,7 +2841,8 @@
    "body": "elf_dreamy",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_workshop"
+   "set": "np_workshop",
+   "foot": 0.0045
   },
   {
    "name": "p_elf_dreamy_arm_L",
@@ -2933,7 +2946,8 @@
    "body": "elf_jolly",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0042
   },
   {
    "name": "p_elf_jolly_f_arm_L",
@@ -3037,7 +3051,8 @@
    "body": "elf_wink",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0044
   },
   {
    "name": "p_elf_wink_f_arm_L",
@@ -3141,7 +3156,8 @@
    "body": "elf_girl",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0042
   },
   {
    "name": "p_elf_girl_f_arm_L",
@@ -3245,7 +3261,8 @@
    "body": "elf_dreamy",
    "thick": 4.5,
    "relief": 0.35,
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0045
   },
   {
    "name": "p_elf_dreamy_f_arm_L",
@@ -4936,7 +4953,9 @@
     0.86
    ],
    "glow": "station",
-   "set": "arrive"
+   "stand": true,
+   "set": "arrive",
+   "foot": 0.0118
   },
   {
    "name": "L06_station_shadow",
@@ -5866,7 +5885,8 @@
    ],
    "glow": "lamp",
    "stand": true,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0027
   },
   {
    "name": "L08q_lamp_shadow",
@@ -5903,7 +5923,8 @@
     0.92
    ],
    "stand": true,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0099
   },
   {
    "name": "L08q_gift_green_shadow",
@@ -5940,7 +5961,8 @@
     0.92
    ],
    "stand": true,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0094
   },
   {
    "name": "L08q_gift_gold_shadow",
@@ -5978,7 +6000,8 @@
    ],
    "stand": true,
    "lift": 40,
-   "set": "arrive"
+   "set": "arrive",
+   "foot": 0.0091
   },
   {
    "name": "L08q_gift_red_shadow",
@@ -6322,7 +6345,8 @@
    ],
    "set": "depart",
    "glow": "station",
-   "stand": true
+   "stand": true,
+   "foot": 0.0121
   },
   {
    "name": "D06_station_shadow",
@@ -6411,7 +6435,8 @@
     0.92
    ],
    "set": "depart",
-   "stand": true
+   "stand": true,
+   "foot": 0.0028
   },
   {
    "name": "D08q_clock_shadow",
@@ -6448,7 +6473,8 @@
     0.92
    ],
    "set": "depart",
-   "stand": true
+   "stand": true,
+   "foot": 0.0038
   },
   {
    "name": "D08q_trolley_shadow",
@@ -6486,7 +6512,8 @@
    ],
    "set": "depart",
    "glow": "bulbs",
-   "stand": true
+   "stand": true,
+   "foot": 0.0038
   },
   {
    "name": "D08q_tree_shadow",
@@ -8630,7 +8657,8 @@
     0.64,
     0.8
    ],
-   "set": "summit_sign"
+   "set": "summit_sign",
+   "foot": 0.0034
   },
   {
    "name": "C32_summit_sign_shadow",
@@ -8707,7 +8735,8 @@
      "phase": 0.4
     }
    },
-   "set": "forest_glade"
+   "set": "forest_glade",
+   "foot": 0.003
   },
   {
    "name": "F25_deer_shadow",
@@ -8777,9 +8806,9 @@
    "img": "F26_stump.webp",
    "rect": [
     1823.5648148148148,
-    760.5463917525774,
+    747.5463917525774,
     1976.4351851851852,
-    890.5463917525774
+    877.5463917525774
    ],
    "z": -170,
    "tint": [
@@ -8787,16 +8816,17 @@
     0.64,
     0.8
    ],
-   "set": "forest_stump"
+   "set": "forest_stump",
+   "foot": 0.007
   },
   {
    "name": "F26_stump_shadow",
    "img": "F26_stump_shadow.webp",
    "rect": [
     1818.5166666666664,
-    757.3382436044293,
+    744.3382436044293,
     2002.6833333333334,
-    918.6345399007256
+    905.6345399007256
    ],
    "z": -184,
    "tint": [
@@ -8813,9 +8843,9 @@
    "img": "F26_fox.webp",
    "rect": [
     1661.002024291498,
-    721.25,
+    710.25,
     1798.997975708502,
-    891.25
+    880.25
    ],
    "z": -168,
    "tint": [
@@ -8828,16 +8858,17 @@
      "phase": 0.9
     }
    },
-   "set": "forest_stump"
+   "set": "forest_stump",
+   "foot": 0.0053
   },
   {
    "name": "F26_fox_shadow",
    "img": "F26_fox_shadow.webp",
    "rect": [
     1655.083805668016,
-    717.1717813765183,
+    706.1717813765183,
     1826.1161943319837,
-    920.2082186234818
+    909.2082186234818
    ],
    "z": -182,
    "tint": [
@@ -8943,7 +8974,8 @@
     0.56,
     0.74
    ],
-   "set": "forest_owl"
+   "set": "forest_owl",
+   "foot": 0.0026
   },
   {
    "name": "F27_pine_shadow",
@@ -11070,7 +11102,8 @@
     0.62,
     0.78
    ],
-   "set": "lake_shore"
+   "set": "lake_shore",
+   "foot": 0.0065
   },
   {
    "name": "K42_dock_shadow",
@@ -11185,7 +11218,8 @@
      "phase": 0
     }
    },
-   "set": "lake_skaters"
+   "set": "lake_skaters",
+   "foot": 0.0041
   },
   {
    "name": "K41_skater_red_shadow",
@@ -11229,7 +11263,8 @@
      "phase": 2.2
     }
    },
-   "set": "lake_skaters"
+   "set": "lake_skaters",
+   "foot": 0.004
   },
   {
    "name": "K41_skater_yellow_shadow",
@@ -11308,7 +11343,8 @@
      "speed": 22
     }
    },
-   "set": "lake_bear"
+   "set": "lake_bear",
+   "foot": 0.0059
   },
   {
    "name": "K41_bear_shadow",
@@ -11465,7 +11501,8 @@
     0.38,
     0.54
    ],
-   "set": "lake_edge"
+   "set": "lake_edge",
+   "foot": 0.0024
   },
   {
    "name": "lake_edge_tree_shadow",
@@ -11501,7 +11538,8 @@
     0.6,
     0.78
    ],
-   "set": "lake_edge"
+   "set": "lake_edge",
+   "foot": 0.0056
   },
   {
    "name": "lake_edge_rocks_shadow",
@@ -11645,7 +11683,8 @@
     0.6,
     0.78
    ],
-   "set": "lake_edge"
+   "set": "lake_edge",
+   "foot": 0.0043
   },
   {
    "name": "lake_edge_sign_shadow",
@@ -11717,7 +11756,8 @@
     0.38,
     0.54
    ],
-   "set": "lake_end"
+   "set": "lake_end",
+   "foot": 0.0024
   },
   {
    "name": "lake_end_tree_shadow",
@@ -11753,7 +11793,8 @@
     0.6,
     0.78
    ],
-   "set": "lake_end"
+   "set": "lake_end",
+   "foot": 0.0056
   },
   {
    "name": "lake_end_rocks_shadow",
@@ -12666,9 +12707,9 @@
    "img": "T53_igloo.webp",
    "rect": [
     1420.0,
-    684.0897009966777,
+    673.0897009966777,
     1690.0,
-    846.0
+    835.0
    ],
    "z": -296,
    "tint": [
@@ -12676,16 +12717,17 @@
     0.72,
     0.9
    ],
-   "set": "tundra_camp"
+   "set": "tundra_camp",
+   "foot": 0.0055
   },
   {
    "name": "T53_igloo_shadow",
    "img": "T53_igloo_shadow.webp",
    "rect": [
     1415.5083056478406,
-    681.7980066445183,
+    670.7980066445183,
     1720.4916943521594,
-    878.6916943521595
+    867.6916943521595
    ],
    "z": -316,
    "tint": [
@@ -12796,7 +12838,8 @@
     "z1": 24,
     "px1": 1300
    },
-   "set": "tundra_crossing"
+   "set": "tundra_crossing",
+   "foot": 0.005
   },
   {
    "name": "T53_caribou_0_shadow",
@@ -12838,7 +12881,8 @@
     "z1": 34,
     "px1": 1560
    },
-   "set": "tundra_crossing"
+   "set": "tundra_crossing",
+   "foot": 0.0051
   },
   {
    "name": "T53_caribou_1_shadow",
@@ -12880,7 +12924,8 @@
     "z1": 18,
     "px1": 1760
    },
-   "set": "tundra_crossing"
+   "set": "tundra_crossing",
+   "foot": 0.005
   },
   {
    "name": "T53_caribou_2_shadow",
@@ -12922,7 +12967,8 @@
     "z1": 40,
     "px1": 1420
    },
-   "set": "tundra_crossing"
+   "set": "tundra_crossing",
+   "foot": 0.0051
   },
   {
    "name": "T53_caribou_3_shadow",
@@ -12964,7 +13010,8 @@
     "z1": 28,
     "px1": 1660
    },
-   "set": "tundra_crossing"
+   "set": "tundra_crossing",
+   "foot": 0.005
   },
   {
    "name": "T53_caribou_4_shadow",
@@ -13006,7 +13053,8 @@
     "z1": 30,
     "px1": 1880
    },
-   "set": "tundra_crossing"
+   "set": "tundra_crossing",
+   "foot": 0.005
   },
   {
    "name": "T53_caribou_5_shadow",
@@ -13261,9 +13309,9 @@
    "img": "N61_workshop.webp",
    "rect": [
     1075.5922865013774,
-    353.9504132231405,
+    336.6700393913648,
     1884.4077134986226,
-    872.4077134986226
+    855.1273396668469
    ],
    "z": -270,
    "tint": [
@@ -13272,16 +13320,17 @@
     0.86
    ],
    "set": "np_workshop",
-   "glow": "workshop"
+   "glow": "workshop",
+   "foot": 0.0117
   },
   {
    "name": "N61_workshop_shadow",
    "img": "N61_workshop_shadow.webp",
    "rect": [
     1071.1046831955923,
-    352.2628099173554,
+    334.9824360855797,
     1922.8953168044077,
-    913.6953168044076
+    896.4149429726319
    ],
    "z": -300,
    "tint": [
@@ -13406,9 +13455,9 @@
    "img": "N64_giant_tree.webp",
    "rect": [
     2022.008501594049,
-    -675.2377049180327,
+    -687.2377049180327,
     3097.991498405951,
-    824.7622950819673
+    812.7622950819673
    ],
    "z": -420,
    "tint": [
@@ -13509,7 +13558,8 @@
     0.92
    ],
    "parent": "N65_sleigh",
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0134
   },
   {
    "name": "N65_runners_shadow",
@@ -13546,7 +13596,8 @@
     0.84,
     0.92
    ],
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0046
   },
   {
    "name": "N65_sleigh_shadow",
@@ -13627,7 +13678,8 @@
     }
    },
    "parent": "N65_sleigh",
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.005
   },
   {
    "name": "N65_caribou_0_shadow",
@@ -13708,7 +13760,8 @@
     }
    },
    "parent": "N65_sleigh",
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0051
   },
   {
    "name": "N65_caribou_1_shadow",
@@ -13866,7 +13919,8 @@
    "santa": {
     "pose": "stand"
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0016
   },
   {
    "name": "N66_santa_stand_shadow",
@@ -14255,9 +14309,9 @@
    "img": "N67_toy_horse.webp",
    "rect": [
     2177.7908163265306,
-    777.7157894736843,
+    788.7157894736843,
     2286.2091836734694,
-    877.7157894736843
+    888.7157894736843
    ],
    "z": -150.0,
    "tint": [
@@ -14268,16 +14322,17 @@
    "santa": {
     "toy": 0
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0045
   },
   {
    "name": "N67_toy_horse_shadow",
    "img": "N67_toy_horse_shadow.webp",
    "rect": [
     2171.45,
-    772.8549731471536,
+    783.8549731471536,
     2308.95,
-    901.9366058002148
+    912.9366058002148
    ],
    "z": -158.0,
    "tint": [
@@ -14295,9 +14350,9 @@
    "img": "N67_toy_bear.webp",
    "rect": [
     2276.035714285714,
-    777.7157894736843,
+    788.7157894736843,
     2359.964285714286,
-    877.7157894736843
+    888.7157894736843
    ],
    "z": -149.99,
    "tint": [
@@ -14308,16 +14363,17 @@
    "santa": {
     "toy": 1
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0045
   },
   {
    "name": "N67_toy_bear_shadow",
    "img": "N67_toy_bear_shadow.webp",
    "rect": [
     2269.6948979591834,
-    772.8549731471536,
+    783.8549731471536,
     2382.705102040816,
-    901.9366058002148
+    912.9366058002148
    ],
    "z": -157.99,
    "tint": [
@@ -14335,9 +14391,9 @@
    "img": "N67_toy_gift_0.webp",
    "rect": [
     2349.490990990991,
-    807.7157894736843,
+    818.7157894736843,
     2442.509009009009,
-    877.7157894736843
+    888.7157894736843
    ],
    "z": -149.98,
    "tint": [
@@ -14348,16 +14404,17 @@
    "santa": {
     "toy": 2
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0065
   },
   {
    "name": "N67_toy_gift_0_shadow",
    "img": "N67_toy_gift_0_shadow.webp",
    "rect": [
     2343.501801801802,
-    803.206600284495,
+    814.206600284495,
     2464.898198198198,
-    901.5849786628734
+    912.5849786628734
    ],
    "z": -157.98,
    "tint": [
@@ -14375,9 +14432,9 @@
    "img": "N67_toy_drum.webp",
    "rect": [
     2161.264150943396,
-    810.6687898089172,
+    821.6687898089172,
     2230.735849056604,
-    880.6687898089172
+    891.6687898089172
    ],
    "z": -141.97,
    "tint": [
@@ -14388,16 +14445,17 @@
    "santa": {
     "toy": 3
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0065
   },
   {
    "name": "N67_toy_drum_shadow",
    "img": "N67_toy_drum_shadow.webp",
    "rect": [
     2155.2,
-    806.0846388655209,
+    817.0846388655209,
     2253.2,
-    904.6129407523133
+    915.6129407523133
    ],
    "z": -149.97,
    "tint": [
@@ -14415,9 +14473,9 @@
    "img": "N67_toy_doll.webp",
    "rect": [
     2229.0030674846626,
-    790.6687898089172,
+    801.6687898089172,
     2310.9969325153374,
-    880.6687898089172
+    891.6687898089172
    ],
    "z": -141.96,
    "tint": [
@@ -14428,16 +14486,17 @@
    "santa": {
     "toy": 4
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0051
   },
   {
    "name": "N67_toy_doll_shadow",
    "img": "N67_toy_doll_shadow.webp",
    "rect": [
     2223.1233128834356,
-    786.2690352076901,
+    797.2690352076901,
     2333.276687116564,
-    904.4285444101441
+    915.4285444101441
    ],
    "z": -149.96,
    "tint": [
@@ -14455,9 +14514,9 @@
    "img": "N67_toy_jack.webp",
    "rect": [
     2310.379008746356,
-    790.6687898089172,
+    801.6687898089172,
     2389.620991253644,
-    880.6687898089172
+    891.6687898089172
    ],
    "z": -141.95,
    "tint": [
@@ -14468,16 +14527,17 @@
    "santa": {
     "toy": 5
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0051
   },
   {
    "name": "N67_toy_jack_shadow",
    "img": "N67_toy_jack_shadow.webp",
    "rect": [
     2304.4099125364432,
-    786.1796935990046,
+    797.1796935990046,
     2411.9900874635564,
-    904.5178860188296
+    915.5178860188296
    ],
    "z": -149.95,
    "tint": [
@@ -14495,9 +14555,9 @@
    "img": "N67_toy_ball.webp",
    "rect": [
     2150.1408450704225,
-    823.6723768736617,
+    834.6723768736617,
     2209.8591549295775,
-    883.6723768736617
+    894.6723768736617
    ],
    "z": -133.94,
    "tint": [
@@ -14508,16 +14568,17 @@
    "santa": {
     "toy": 6
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0076
   },
   {
    "name": "N67_toy_ball_shadow",
    "img": "N67_toy_ball_shadow.webp",
    "rect": [
     2143.974647887324,
-    818.9861796905631,
+    829.9861796905631,
     2232.4253521126757,
-    907.7185740567603
+    918.7185740567603
    ],
    "z": -141.94,
    "tint": [
@@ -14535,9 +14596,9 @@
    "img": "N67_toy_gift_1.webp",
    "rect": [
     2203.5255102040815,
-    825.6723768736617,
+    836.6723768736617,
     2272.4744897959185,
-    883.6723768736617
+    894.6723768736617
    ],
    "z": -133.93,
    "tint": [
@@ -14548,16 +14609,17 @@
    "santa": {
     "toy": 7
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0078
   },
   {
    "name": "N67_toy_gift_1_shadow",
    "img": "N67_toy_gift_1_shadow.webp",
    "rect": [
     2197.5214285714283,
-    821.1482952410087,
+    832.1482952410087,
     2294.8785714285714,
-    907.5564585063147
+    918.5564585063147
    ],
    "z": -141.93,
    "tint": [
@@ -14575,9 +14637,9 @@
    "img": "N67_toy_top.webp",
    "rect": [
     2267.9036144578313,
-    817.6723768736617,
+    828.6723768736617,
     2324.0963855421687,
-    883.6723768736617
+    894.6723768736617
    ],
    "z": -133.92,
    "tint": [
@@ -14588,16 +14650,17 @@
    "santa": {
     "toy": 8
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0069
   },
   {
    "name": "N67_toy_top_shadow",
    "img": "N67_toy_top_shadow.webp",
    "rect": [
     2261.7903614457828,
-    813.0391238616135,
+    824.0391238616135,
     2346.609638554217,
-    907.6656298857099
+    918.6656298857099
    ],
    "z": -141.92,
    "tint": [
@@ -14615,9 +14678,9 @@
    "img": "N67_toy_boat.webp",
    "rect": [
     2327.3581560283687,
-    813.6723768736617,
+    824.6723768736617,
     2392.6418439716313,
-    883.6723768736617
+    894.6723768736617
    ],
    "z": -133.91,
    "tint": [
@@ -14628,16 +14691,17 @@
    "santa": {
     "toy": 9
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0065
   },
   {
    "name": "N67_toy_boat_shadow",
    "img": "N67_toy_boat_shadow.webp",
    "rect": [
     2321.4092198581557,
-    809.2034407034489,
+    820.2034407034489,
     2414.990780141844,
-    907.5013130438745
+    918.5013130438745
    ],
    "z": -141.91,
    "tint": [
@@ -14655,9 +14719,9 @@
    "img": "N67_toy_gift_4.webp",
    "rect": [
     2389.6241610738257,
-    831.6723768736617,
+    842.6723768736617,
     2458.3758389261743,
-    883.6723768736617
+    894.6723768736617
    ],
    "z": -133.9,
    "tint": [
@@ -14668,16 +14732,17 @@
    "santa": {
     "toy": 10
    },
-   "set": "np_finale"
+   "set": "np_finale",
+   "foot": 0.0175
   },
   {
    "name": "N67_toy_gift_4_shadow",
    "img": "N67_toy_gift_4_shadow.webp",
    "rect": [
     2384.213422818792,
-    827.7416386186281,
+    838.7416386186281,
     2480.1865771812077,
-    906.9631151286952
+    917.9631151286952
    ],
    "z": -141.9,
    "tint": [
@@ -15146,9 +15211,9 @@
    "img": "N61_workshop_glow.webp",
    "rect": [
     1075.5922865013774,
-    353.9504132231405,
+    336.6700393913648,
     1884.4077134986226,
-    872.4077134986226
+    855.1273396668469
    ],
    "z": -269.5,
    "tint": [
@@ -15167,9 +15232,9 @@
    "img": "N61_workshop_halo.webp",
    "rect": [
     1075.5922865013774,
-    353.9504132231405,
+    336.6700393913648,
     1884.4077134986226,
-    872.4077134986226
+    855.1273396668469
    ],
    "z": -269.0,
    "tint": [
@@ -15188,9 +15253,9 @@
    "img": "N64_giant_tree_glow.webp",
    "rect": [
     2022.008501594049,
-    -675.2377049180327,
+    -687.2377049180327,
     3097.991498405951,
-    824.7622950819673
+    812.7622950819673
    ],
    "z": -419.5,
    "tint": [
@@ -15209,9 +15274,9 @@
    "img": "N64_giant_tree_halo.webp",
    "rect": [
     2022.008501594049,
-    -675.2377049180327,
+    -687.2377049180327,
     3097.991498405951,
-    824.7622950819673
+    812.7622950819673
    ],
    "z": -419.0,
    "tint": [
@@ -15402,7 +15467,7 @@
     592.0,
     868.7822222222222
    ],
-   "z": -147.5,
+   "z": -152,
    "tint": [
     0.92,
     0.88,
@@ -15411,7 +15476,9 @@
    "gag": {
     "kind": "mitten"
    },
-   "set": "depart"
+   "stand": true,
+   "set": "depart",
+   "foot": 0.0556
   },
   {
    "name": "G_mitten_town_shadow",
@@ -15422,7 +15489,7 @@
     611.8266666666667,
     889.848888888889
    ],
-   "z": -151.5,
+   "z": -156,
    "tint": [
     1,
     1,
@@ -15447,6 +15514,7 @@
     0.88,
     0.92
    ],
+   "on": "L08q_lamp",
    "gag": {
     "kind": "mitten"
    },

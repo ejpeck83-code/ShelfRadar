@@ -102,9 +102,9 @@ G.piece('F27_owl_fly', owl, place(owl, ocx, ocy, 3.1 * (o['rect'][2] - o['rect']
 # ---- the mitten: dropped on the town's platform; hung on the North Pole's lamp post ----
 G.set = 'depart'
 lying = mitt.rotate(78, expand=True, resample=Image.BICUBIC)
-G.piece('G_mitten_town', lying, place(lying, 560, 836, 64), -147.5, (0.92, 0.88, 0.92), shadow_gap=4, gag={'kind': 'mitten'})
+G.piece('G_mitten_town', lying, place(lying, 560, 836, 64), -152, (0.92, 0.88, 0.92), shadow_gap=4, gag={'kind': 'mitten'}, stand=True)   # (on the planks)
 G.set = 'arrive'
-G.piece('G_mitten_pole', mitt.rotate(-8, expand=True, resample=Image.BICUBIC), place(mitt, 1546, 640, 46), -160.6, (0.92, 0.88, 0.92), shadow_gap=6,
+G.piece('G_mitten_pole', mitt.rotate(-8, expand=True, resample=Image.BICUBIC), place(mitt, 1546, 640, 46), -160.6, (0.92, 0.88, 0.92), shadow_gap=6, on='L08q_lamp',
         gag={'kind': 'mitten'})
 
 # ---- the penguin in the conductor's cap: hides in the forest instead of the elf, some rides ----

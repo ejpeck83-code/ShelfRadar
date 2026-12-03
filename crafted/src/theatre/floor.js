@@ -6,9 +6,9 @@
 // instead of the bare backdrop. It stops where the ground does: the creeks' gorges, the drop and the
 // lake. (The ground line the pieces were laid out on: theatre/pipeline ground().)
 import * as THREE from 'three';
+import { GROUND, GROUND_Z } from './stage.js';
 
-const Z0 = -470, Z1 = -128, NX = 240, NZ = 10;
-const GROUND = (z) => 540 + (363 * 910) / (800 - z);
+const [Z0, Z1] = GROUND_Z, NX = 240, NZ = 10;
 // how much of the line's rise the ground takes at each depth: the rows' own fy (pipeline), between them a line
 const FY = [[-470, 0.85], [-420, 0.85], [-392, 0.88], [-350, 0.9], [-300, 0.95], [-236, 0.97], [-128, 1]];
 const fyAt = (z) => { for (let i = 1; i < FY.length; i++) if (z <= FY[i][0]) { const [a, fa] = FY[i - 1], [b, fb] = FY[i]; return fa + ((z - a) / (b - a)) * (fb - fa); } return 1; };

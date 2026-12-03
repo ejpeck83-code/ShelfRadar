@@ -9,6 +9,7 @@
 // For sharing: ?name=<name> (the name the conductor punches into the ticket).
 import * as THREE from 'three';
 import { Stage, HERO_POS, HERO_AIM, FOV, CAMZ } from './stage.js';
+import { blockout } from './blockout.js';
 import { Ride } from './ride.js';
 import { Sound } from '../audio/audio.js';
 import { Sfx } from './sfx.js';
@@ -321,6 +322,7 @@ function label() {}                     // (no on-stage buttons: the ticket is t
   scene.add(stage.root);
   pokes = new Pokes(stage, ride, sfx, camera, { reducedMotion: reduced });
   NPT.pokes = pokes;
+  if (Q.get('blockout') === '1') allArt.then(() => blockout(scene, stage));   // the layout without its art (src/theatre/blockout.js)
   if (still) await allArt;                // pictures: everything in its place first
   const at = Q.get('at'), r = Q.get('r');
   if (at === 'arrived') ride.jump(0, 'arrived');

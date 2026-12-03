@@ -214,6 +214,7 @@ piece('L04b_snow_far', drift(2400, 300, 11, [(1.3, 0.6, 30), (3.7, 2.2, 16), (8,
 piece('L05_trees', Image.open('cut/04_trees.png'), [260, 400, 2010, 1011], -350, [0.2, 0.28, 0.42], core=(232, 238, 228), shadow_gap=60)
 piece('L05b_snow_mid', drift(2400, 320, 17, [(1.9, 1.4, 22), (5.3, 0.3, 9), (12, 2.0, 3)]), [-160, 800, 2080, 1100], -300, [0.36, 0.4, 0.66], core=(220, 228, 245), shadow_gap=40)
 piece('L06_station', Image.open('cut/06_station_signed.png'), [1105, 260, 1868, 855], -200, [0.86, 0.8, 0.86], core=(160, 120, 80), glow='station', shadow_gap=40)
+next(e for e in L if e['name'] == 'L06_station')['stand'] = True   # (on the deck, like the town's station: src/theatre/stage.js)
 DECK_Z, DECK_Y = -148, 846                                  # the platform's front lip, on the hero frame
 
 
