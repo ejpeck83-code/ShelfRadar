@@ -136,6 +136,8 @@ const AUDIT = ([DZ, scale]) => {
 
 for (const [w, h] of SIZES) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  // the same ride every run (which elf flies, whether the penguin peeks...): a build compares with the last
+  await page.addInitScript(() => { let s = 20241203; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('file://' + join(root, 'dist/theatre.html') + `?pr=1&still=1&hud=0&ride=${RIDE}`, { waitUntil: 'domcontentloaded', timeout: 300000 });
