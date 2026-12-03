@@ -24,14 +24,15 @@ st = cut('u10_depart_station')
 SX0, SX1 = 1004, 1892
 SB = deck_y(-200) + 3                                   # its foot on the platform deck at its own depth (it was 858, under the deck: the wall showed below the planks from a low camera)
 sh = (SX1 - SX0) * st.height / st.width
-D.piece('D06_station', st, [SX0, SB - sh, SX1, SB], -200, (0.86, 0.8, 0.86), core=(160, 120, 80), glow='station', shadow_gap=40)
+e = D.piece('D06_station', st, [SX0, SB - sh, SX1, SB], -200, (0.86, 0.8, 0.86), core=(160, 120, 80), glow='station', shadow_gap=40)
+e['stand'] = True                                       # (the page sets its foot on the deck itself, so the two can't drift apart)
 
 # ---- the platform: the North Pole's corrugated strip, run the length of the train, and its deck ----
 plat = lay('L07_platform')
 D.piece('D07_platform_a', plat, [-140, DECK_Y, 900, 931], DECK_Z, (0.74, 0.66, 0.7), shadow_on=False)
 D.piece('D07_platform_b', plat, [880, DECK_Y, 1960, 931], DECK_Z - 0.01, (0.74, 0.66, 0.7), shadow_on=False, flip=True)
 D.entry({'name': 'D07b_deck', 'img': D.save('D07b_deck', lay('L07b_deck')), 'floor': True, 'x0': -140, 'x1': 1960,
-         'y': DECK_Y, 'zf': DECK_Z, 'zb': -212, 'z': -199, 'tint': [0.7, 0.62, 0.66]})
+         'y': DECK_Y, 'xa': 1450, 'zf': DECK_Z, 'zb': -212, 'z': -199, 'tint': [0.7, 0.62, 0.66]})
 
 # ---- the travellers by the station door, waiting with their luggage ----
 TR = json.load(open('parts/travellers.json'))

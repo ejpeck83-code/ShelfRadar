@@ -6321,7 +6321,8 @@
     0.86
    ],
    "set": "depart",
-   "glow": "station"
+   "glow": "station",
+   "stand": true
   },
   {
    "name": "D06_station_shadow",
@@ -6383,6 +6384,7 @@
    "x0": -140,
    "x1": 1960,
    "y": 846,
+   "xa": 1450,
    "zf": -148,
    "zb": -212,
    "z": -199,

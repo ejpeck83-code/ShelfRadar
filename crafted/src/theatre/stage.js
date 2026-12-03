@@ -230,7 +230,10 @@ export class Stage {
   deckY(set) {
     const s = this.sets.get(set);
     const d = (s && s.decks[0]) || this.deckL;
-    return this.world(d.x0, d.y, d.zf)[1];
+    // (its height where the people stand, xa: the hero camera is turned a little, so a level line on the
+    //  frame isn't level in the world, and measured at its far end (x0) the deck came out 30 units high
+    //  at the station: the station's wall showed under the planks)
+    return this.world(d.xa ?? (d.x0 + d.x1) / 2, d.y, d.zf)[1];
   }
 
   build() {
@@ -318,7 +321,7 @@ export class Stage {
     const origin = L.car ? this.car(L.car).origin : null;
     this.own(tex, L);
     if (L.floor) {                        // a horizontal surface from the front lip (zf) back to zb
-      const [x0, y] = this.world(L.x0, L.y, L.zf), [x1] = this.world(L.x1, L.y, L.zf);
+      const [x0] = this.world(L.x0, L.y, L.zf), [x1] = this.world(L.x1, L.y, L.zf), y = this.world(L.xa ?? (L.x0 + L.x1) / 2, L.y, L.zf)[1];
       const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, L.zf - L.zb), this.material(tex, L, lk, 1.08));
       m.rotation.x = -Math.PI / 2;
       m.position.set((x0 + x1) / 2, y, (L.zf + L.zb) / 2);
