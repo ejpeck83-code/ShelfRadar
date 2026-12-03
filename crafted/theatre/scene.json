@@ -1725,7 +1725,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "arrive",
-   "foot": 0.0019
+   "foot": 0.0019,
+   "span": [
+    0.023,
+    0.965
+   ]
   },
   {
    "name": "p_conductor_arm_L",
@@ -1851,7 +1855,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "arrive",
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.119,
+    0.869
+   ]
   },
   {
    "name": "p_child_red_arm_L",
@@ -1935,7 +1943,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "arrive",
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.082,
+    0.918
+   ]
   },
   {
    "name": "p_child_green_arm_R",
@@ -2020,7 +2032,11 @@
    "relief": 0.35,
    "set": "depart",
    "board": 0,
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.119,
+    0.869
+   ]
   },
   {
    "name": "p_child_red_d_arm_L",
@@ -2105,7 +2121,11 @@
    "relief": 0.35,
    "set": "depart",
    "board": 1,
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.082,
+    0.918
+   ]
   },
   {
    "name": "p_child_green_d_arm_R",
@@ -2190,7 +2210,11 @@
    "relief": 0.35,
    "set": "depart",
    "board": 2,
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.145,
+    0.948
+   ]
   },
   {
    "name": "p_child_mustard_d_arm_L",
@@ -2275,7 +2299,11 @@
    "relief": 0.35,
    "set": "depart",
    "board": 3,
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.098,
+    0.926
+   ]
   },
   {
    "name": "p_child_blue_d_arm_L",
@@ -2359,7 +2387,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "arrive",
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.145,
+    0.948
+   ]
   },
   {
    "name": "p_child_mustard_arm_L",
@@ -2443,7 +2475,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "arrive",
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.098,
+    0.926
+   ]
   },
   {
    "name": "p_child_blue_arm_L",
@@ -2527,7 +2563,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_workshop",
-   "foot": 0.0042
+   "foot": 0.0042,
+   "span": [
+    0.206,
+    0.991
+   ]
   },
   {
    "name": "p_elf_jolly_arm_L",
@@ -2632,7 +2672,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_workshop",
-   "foot": 0.0044
+   "foot": 0.0044,
+   "span": [
+    0.274,
+    0.991
+   ]
   },
   {
    "name": "p_elf_wink_arm_L",
@@ -2737,7 +2781,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_workshop",
-   "foot": 0.0042
+   "foot": 0.0042,
+   "span": [
+    0.242,
+    0.813
+   ]
   },
   {
    "name": "p_elf_girl_arm_L",
@@ -2842,7 +2890,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_workshop",
-   "foot": 0.0045
+   "foot": 0.0045,
+   "span": [
+    0.01,
+    0.689
+   ]
   },
   {
    "name": "p_elf_dreamy_arm_L",
@@ -2947,7 +2999,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_finale",
-   "foot": 0.0042
+   "foot": 0.0042,
+   "span": [
+    0.206,
+    0.991
+   ]
   },
   {
    "name": "p_elf_jolly_f_arm_L",
@@ -3052,7 +3108,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_finale",
-   "foot": 0.0044
+   "foot": 0.0044,
+   "span": [
+    0.274,
+    0.991
+   ]
   },
   {
    "name": "p_elf_wink_f_arm_L",
@@ -3157,7 +3217,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_finale",
-   "foot": 0.0042
+   "foot": 0.0042,
+   "span": [
+    0.242,
+    0.813
+   ]
   },
   {
    "name": "p_elf_girl_f_arm_L",
@@ -3262,7 +3326,11 @@
    "thick": 4.5,
    "relief": 0.35,
    "set": "np_finale",
-   "foot": 0.0045
+   "foot": 0.0045,
+   "span": [
+    0.01,
+    0.689
+   ]
   },
   {
    "name": "p_elf_dreamy_f_arm_L",
@@ -4955,7 +5023,11 @@
    "glow": "station",
    "stand": true,
    "set": "arrive",
-   "foot": 0.0118
+   "foot": 0.0118,
+   "span": [
+    0.138,
+    0.956
+   ]
   },
   {
    "name": "L06_station_shadow",
@@ -4991,7 +5063,11 @@
     0.66,
     0.7
    ],
-   "set": "arrive"
+   "set": "arrive",
+   "span": [
+    0.0,
+    1.0
+   ]
   },
   {
    "name": "L07b_deck",
@@ -5886,7 +5962,11 @@
    "glow": "lamp",
    "stand": true,
    "set": "arrive",
-   "foot": 0.0027
+   "foot": 0.0027,
+   "span": [
+    0.065,
+    0.935
+   ]
   },
   {
    "name": "L08q_lamp_shadow",
@@ -5924,7 +6004,11 @@
    ],
    "stand": true,
    "set": "arrive",
-   "foot": 0.0099
+   "foot": 0.0099,
+   "span": [
+    0.053,
+    0.957
+   ]
   },
   {
    "name": "L08q_gift_green_shadow",
@@ -5962,7 +6046,11 @@
    ],
    "stand": true,
    "set": "arrive",
-   "foot": 0.0094
+   "foot": 0.0094,
+   "span": [
+    0.054,
+    0.946
+   ]
   },
   {
    "name": "L08q_gift_gold_shadow",
@@ -6001,7 +6089,11 @@
    "stand": true,
    "lift": 40,
    "set": "arrive",
-   "foot": 0.0091
+   "foot": 0.0091,
+   "span": [
+    0.047,
+    0.953
+   ]
   },
   {
    "name": "L08q_gift_red_shadow",
@@ -6346,7 +6438,11 @@
    "set": "depart",
    "glow": "station",
    "stand": true,
-   "foot": 0.0121
+   "foot": 0.0121,
+   "span": [
+    0.03,
+    0.972
+   ]
   },
   {
    "name": "D06_station_shadow",
@@ -6382,7 +6478,11 @@
     0.66,
     0.7
    ],
-   "set": "depart"
+   "set": "depart",
+   "span": [
+    0.0,
+    1.0
+   ]
   },
   {
    "name": "D07_platform_b",
@@ -6399,7 +6499,11 @@
     0.66,
     0.7
    ],
-   "set": "depart"
+   "set": "depart",
+   "span": [
+    0.0,
+    1.0
+   ]
   },
   {
    "name": "D07b_deck",
@@ -6436,7 +6540,11 @@
    ],
    "set": "depart",
    "stand": true,
-   "foot": 0.0028
+   "foot": 0.0028,
+   "span": [
+    0.188,
+    0.846
+   ]
   },
   {
    "name": "D08q_clock_shadow",
@@ -6474,7 +6582,11 @@
    ],
    "set": "depart",
    "stand": true,
-   "foot": 0.0038
+   "foot": 0.0038,
+   "span": [
+    0.189,
+    0.869
+   ]
   },
   {
    "name": "D08q_trolley_shadow",
@@ -6513,7 +6625,11 @@
    "set": "depart",
    "glow": "bulbs",
    "stand": true,
-   "foot": 0.0038
+   "foot": 0.0038,
+   "span": [
+    0.265,
+    0.726
+   ]
   },
   {
    "name": "D08q_tree_shadow",
@@ -8658,7 +8774,11 @@
     0.8
    ],
    "set": "summit_sign",
-   "foot": 0.0034
+   "foot": 0.0034,
+   "span": [
+    0.142,
+    0.908
+   ]
   },
   {
    "name": "C32_summit_sign_shadow",
@@ -8736,7 +8856,11 @@
     }
    },
    "set": "forest_glade",
-   "foot": 0.003
+   "foot": 0.003,
+   "span": [
+    0.005,
+    0.743
+   ]
   },
   {
    "name": "F25_deer_shadow",
@@ -8817,7 +8941,11 @@
     0.8
    ],
    "set": "forest_stump",
-   "foot": 0.007
+   "foot": 0.007,
+   "span": [
+    0.143,
+    0.735
+   ]
   },
   {
    "name": "F26_stump_shadow",
@@ -8859,7 +8987,11 @@
     }
    },
    "set": "forest_stump",
-   "foot": 0.0053
+   "foot": 0.0053,
+   "span": [
+    0.056,
+    0.872
+   ]
   },
   {
    "name": "F26_fox_shadow",
@@ -8975,7 +9107,11 @@
     0.74
    ],
    "set": "forest_owl",
-   "foot": 0.0026
+   "foot": 0.0026,
+   "span": [
+    0.39,
+    0.658
+   ]
   },
   {
    "name": "F27_pine_shadow",
@@ -11103,7 +11239,11 @@
     0.78
    ],
    "set": "lake_shore",
-   "foot": 0.0065
+   "foot": 0.0065,
+   "span": [
+    0.057,
+    0.863
+   ]
   },
   {
    "name": "K42_dock_shadow",
@@ -11219,7 +11359,11 @@
     }
    },
    "set": "lake_skaters",
-   "foot": 0.0041
+   "foot": 0.0041,
+   "span": [
+    0.343,
+    0.683
+   ]
   },
   {
    "name": "K41_skater_red_shadow",
@@ -11264,7 +11408,11 @@
     }
    },
    "set": "lake_skaters",
-   "foot": 0.004
+   "foot": 0.004,
+   "span": [
+    0.262,
+    0.609
+   ]
   },
   {
    "name": "K41_skater_yellow_shadow",
@@ -11344,7 +11492,11 @@
     }
    },
    "set": "lake_bear",
-   "foot": 0.0059
+   "foot": 0.0059,
+   "span": [
+    0.022,
+    0.757
+   ]
   },
   {
    "name": "K41_bear_shadow",
@@ -11502,7 +11654,11 @@
     0.54
    ],
    "set": "lake_edge",
-   "foot": 0.0024
+   "foot": 0.0024,
+   "span": [
+    0.39,
+    0.606
+   ]
   },
   {
    "name": "lake_edge_tree_shadow",
@@ -11539,7 +11695,11 @@
     0.78
    ],
    "set": "lake_edge",
-   "foot": 0.0056
+   "foot": 0.0056,
+   "span": [
+    0.045,
+    0.992
+   ]
   },
   {
    "name": "lake_edge_rocks_shadow",
@@ -11684,7 +11844,11 @@
     0.78
    ],
    "set": "lake_edge",
-   "foot": 0.0043
+   "foot": 0.0043,
+   "span": [
+    0.182,
+    0.789
+   ]
   },
   {
    "name": "lake_edge_sign_shadow",
@@ -11757,7 +11921,11 @@
     0.54
    ],
    "set": "lake_end",
-   "foot": 0.0024
+   "foot": 0.0024,
+   "span": [
+    0.394,
+    0.61
+   ]
   },
   {
    "name": "lake_end_tree_shadow",
@@ -11794,7 +11962,11 @@
     0.78
    ],
    "set": "lake_end",
-   "foot": 0.0056
+   "foot": 0.0056,
+   "span": [
+    0.008,
+    0.955
+   ]
   },
   {
    "name": "lake_end_rocks_shadow",
@@ -12718,7 +12890,11 @@
     0.9
    ],
    "set": "tundra_camp",
-   "foot": 0.0055
+   "foot": 0.0055,
+   "span": [
+    0.013,
+    0.987
+   ]
   },
   {
    "name": "T53_igloo_shadow",
@@ -12839,7 +13015,11 @@
     "px1": 1300
    },
    "set": "tundra_crossing",
-   "foot": 0.005
+   "foot": 0.005,
+   "span": [
+    0.007,
+    0.772
+   ]
   },
   {
    "name": "T53_caribou_0_shadow",
@@ -12882,7 +13062,11 @@
     "px1": 1560
    },
    "set": "tundra_crossing",
-   "foot": 0.0051
+   "foot": 0.0051,
+   "span": [
+    0.007,
+    0.808
+   ]
   },
   {
    "name": "T53_caribou_1_shadow",
@@ -12925,7 +13109,11 @@
     "px1": 1760
    },
    "set": "tundra_crossing",
-   "foot": 0.005
+   "foot": 0.005,
+   "span": [
+    0.005,
+    0.806
+   ]
   },
   {
    "name": "T53_caribou_2_shadow",
@@ -12968,7 +13156,11 @@
     "px1": 1420
    },
    "set": "tundra_crossing",
-   "foot": 0.0051
+   "foot": 0.0051,
+   "span": [
+    0.192,
+    0.993
+   ]
   },
   {
    "name": "T53_caribou_3_shadow",
@@ -13011,7 +13203,11 @@
     "px1": 1660
    },
    "set": "tundra_crossing",
-   "foot": 0.005
+   "foot": 0.005,
+   "span": [
+    0.194,
+    0.995
+   ]
   },
   {
    "name": "T53_caribou_4_shadow",
@@ -13054,7 +13250,11 @@
     "px1": 1880
    },
    "set": "tundra_crossing",
-   "foot": 0.005
+   "foot": 0.005,
+   "span": [
+    0.228,
+    0.993
+   ]
   },
   {
    "name": "T53_caribou_5_shadow",
@@ -13283,7 +13483,11 @@
     0.9
    ],
    "set": "np_town",
-   "glow": "bulbs"
+   "glow": "bulbs",
+   "span": [
+    0.073,
+    0.92
+   ]
   },
   {
    "name": "N64_tree_shadow",
@@ -13321,7 +13525,11 @@
    ],
    "set": "np_workshop",
    "glow": "workshop",
-   "foot": 0.0117
+   "foot": 0.0117,
+   "span": [
+    0.054,
+    0.948
+   ]
   },
   {
    "name": "N61_workshop_shadow",
@@ -13466,7 +13674,11 @@
     0.94
    ],
    "set": "np_finale",
-   "glow": "bulbs"
+   "glow": "bulbs",
+   "span": [
+    0.073,
+    0.92
+   ]
   },
   {
    "name": "N63_buffer",
@@ -13559,7 +13771,11 @@
    ],
    "parent": "N65_sleigh",
    "set": "np_finale",
-   "foot": 0.0134
+   "foot": 0.0134,
+   "span": [
+    0.019,
+    0.93
+   ]
   },
   {
    "name": "N65_runners_shadow",
@@ -13597,7 +13813,11 @@
     0.92
    ],
    "set": "np_finale",
-   "foot": 0.0046
+   "foot": 0.0046,
+   "span": [
+    0.109,
+    0.982
+   ]
   },
   {
    "name": "N65_sleigh_shadow",
@@ -13679,7 +13899,11 @@
    },
    "parent": "N65_sleigh",
    "set": "np_finale",
-   "foot": 0.005
+   "foot": 0.005,
+   "span": [
+    0.007,
+    0.772
+   ]
   },
   {
    "name": "N65_caribou_0_shadow",
@@ -13761,7 +13985,11 @@
    },
    "parent": "N65_sleigh",
    "set": "np_finale",
-   "foot": 0.0051
+   "foot": 0.0051,
+   "span": [
+    0.007,
+    0.808
+   ]
   },
   {
    "name": "N65_caribou_1_shadow",
@@ -13920,7 +14148,11 @@
     "pose": "stand"
    },
    "set": "np_finale",
-   "foot": 0.0016
+   "foot": 0.0016,
+   "span": [
+    0.167,
+    0.889
+   ]
   },
   {
    "name": "N66_santa_stand_shadow",
@@ -14323,7 +14555,11 @@
     "toy": 0
    },
    "set": "np_finale",
-   "foot": 0.0045
+   "foot": 0.0045,
+   "span": [
+    0.226,
+    0.782
+   ]
   },
   {
    "name": "N67_toy_horse_shadow",
@@ -14364,7 +14600,11 @@
     "toy": 1
    },
    "set": "np_finale",
-   "foot": 0.0045
+   "foot": 0.0045,
+   "span": [
+    0.059,
+    0.935
+   ]
   },
   {
    "name": "N67_toy_bear_shadow",
@@ -14405,7 +14645,11 @@
     "toy": 2
    },
    "set": "np_finale",
-   "foot": 0.0065
+   "foot": 0.0065,
+   "span": [
+    0.024,
+    0.946
+   ]
   },
   {
    "name": "N67_toy_gift_0_shadow",
@@ -14446,7 +14690,11 @@
     "toy": 3
    },
    "set": "np_finale",
-   "foot": 0.0065
+   "foot": 0.0065,
+   "span": [
+    0.137,
+    0.876
+   ]
   },
   {
    "name": "N67_toy_drum_shadow",
@@ -14487,7 +14735,11 @@
     "toy": 4
    },
    "set": "np_finale",
-   "foot": 0.0051
+   "foot": 0.0051,
+   "span": [
+    0.217,
+    0.944
+   ]
   },
   {
    "name": "N67_toy_doll_shadow",
@@ -14528,7 +14780,11 @@
     "toy": 5
    },
    "set": "np_finale",
-   "foot": 0.0051
+   "foot": 0.0051,
+   "span": [
+    0.253,
+    0.701
+   ]
   },
   {
    "name": "N67_toy_jack_shadow",
@@ -14569,7 +14825,11 @@
     "toy": 6
    },
    "set": "np_finale",
-   "foot": 0.0076
+   "foot": 0.0076,
+   "span": [
+    0.275,
+    0.725
+   ]
   },
   {
    "name": "N67_toy_ball_shadow",
@@ -14610,7 +14870,11 @@
     "toy": 7
    },
    "set": "np_finale",
-   "foot": 0.0078
+   "foot": 0.0078,
+   "span": [
+    0.013,
+    0.974
+   ]
   },
   {
    "name": "N67_toy_gift_1_shadow",
@@ -14651,7 +14915,11 @@
     "toy": 8
    },
    "set": "np_finale",
-   "foot": 0.0069
+   "foot": 0.0069,
+   "span": [
+    0.419,
+    0.573
+   ]
   },
   {
    "name": "N67_toy_top_shadow",
@@ -14692,7 +14960,11 @@
     "toy": 9
    },
    "set": "np_finale",
-   "foot": 0.0065
+   "foot": 0.0065,
+   "span": [
+    0.118,
+    0.847
+   ]
   },
   {
    "name": "N67_toy_boat_shadow",
@@ -14733,7 +15005,11 @@
     "toy": 10
    },
    "set": "np_finale",
-   "foot": 0.0175
+   "foot": 0.0175,
+   "span": [
+    0.02,
+    0.94
+   ]
   },
   {
    "name": "N67_toy_gift_4_shadow",
@@ -15478,7 +15754,11 @@
    },
    "stand": true,
    "set": "depart",
-   "foot": 0.0556
+   "foot": 0.0556,
+   "span": [
+    0.504,
+    0.702
+   ]
   },
   {
    "name": "G_mitten_town_shadow",

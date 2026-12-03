@@ -835,10 +835,36 @@ export class Ride {
     }
   }
 
+  // the contact shadows of the pieces on the stage floor (Stage.ground()): each on the felt under its
+  // piece's feet, wherever the piece has got to (the caribou crossing, an elf hopping, a toy flying into
+  // the sack: the shadow stays on the snow and fades as the piece rises)
+  contacts(cx) {
+    const C = this.st.contacts;
+    if (!C) return;
+    const v = this._cv || (this._cv = new THREE.Vector3());
+    for (const c of C) {
+      const n = c.n, m = n.card.children[0], cs = c.cs;
+      let shown = m.visible && m.material.visible !== false;
+      for (let o = n.group; shown && o; o = o.parent) shown = o.visible;
+      if (!shown) { cs.visible = false; continue; }
+      m.updateWorldMatrix(true, false);
+      v.set(c.dx, -n.p.h / 2 + (n.L.foot || 0) * n.p.h, 0).applyMatrix4(m.matrixWorld);
+      if (Math.abs(v.x - cx) > 4000) { cs.visible = false; continue; }
+      const fy = this.floor.heightAt(v.x, v.z);
+      const up = fy == null ? Infinity : v.y - fy;
+      if (!(up > -12 && up < 40)) { cs.visible = false; continue; }
+      cs.visible = true;
+      cs.position.set(v.x + 3, fy + 1.5, v.z + 2);   // (centred on the feet: the camera sees the felt almost edge-on, and only in front of them)   // (a little over the felt: its grid bends between rows)
+      cs.material.opacity = 0.72 * Math.min(1, 1 - Math.max(0, up) / 40);
+      cs.scale.setScalar(1 + Math.max(0, up) / 80);
+    }
+  }
+
   // the camera is at (cx, cy) from the hero view: the rows follow, far sets are put away
   stageFor(cx, cy, cz = 0) {
     this.st.placeRows(cx, cy, cz);
     this.floor.update(cx);
+    this.contacts(cx);
     // textures: keep the stretch of line round the camera on the GPU, free the rest (checked a few
     // times a second; sets and rows come into range well before they come into view)
     if (this.hooks.renderer && (this.nextRes == null || this.t >= this.nextRes)) {

@@ -38,15 +38,7 @@ const rows = await page.evaluate(() => {
     find: for (; low >= 0; low--) { let n = 0; for (let x = 0; x < w; x++) if (a[(low * w + x) * 4 + 3] > 128 && ++n >= 2) break find; }
     const f = (h - 1 - low) / h; pad.set(img, f); return f;
   };
-  // the floor's height (world) at world x and depth z, or null where there's no floor (a gap, out of range)
-  const floorAt = (x, z) => {
-    const zs = F.zs; if (z < zs[0] || z > zs[zs.length - 1]) return null;
-    const r = ride.rAt(x);
-    if (F.gaps.some(([a, b, zk = -Infinity]) => r > a && r < b && z > zk)) return null;
-    let j = 0; while (j < zs.length - 2 && z > zs[j + 1]) j++;
-    const t = (z - zs[j]) / (zs[j + 1] - zs[j]);
-    return F.base[j] + t * (F.base[j + 1] - F.base[j]) + (F.fy[j] + t * (F.fy[j + 1] - F.fy[j])) * st.pathY(x);
-  };
+  const floorAt = (x, z) => F.heightAt(x, z);   // (src/theatre/floor.js)
   const G = (z) => 540 + (363 * 910) / (800 - z);
   const out = [], v = new T.Vector3();
   // a part with its own feet on the ground line (the sleigh's runners, its team) is checked itself, and

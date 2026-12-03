@@ -10,7 +10,7 @@ import json, os
 import numpy as np
 from PIL import Image
 from comps import split
-from craftlib import Layout
+from craftlib import Layout, ground, on_ground
 
 N = Layout('layers_town', 'np_town')
 cut = lambda n: Image.open('cut/%s.png' % n)
@@ -22,9 +22,6 @@ def at_h(img, cx, bottom, h):
     return [cx - w / 2, bottom - h, cx + w / 2, bottom]
 
 
-def ground(z):
-    """The snow at rail height on the hero frame at depth z (the track's ground plane)."""
-    return 540 + 363 * 910 / (800 - z)
 
 
 # ---- the town: four houses and the tree ----
@@ -32,7 +29,7 @@ houses = [p for p, o in split(cut('u60_np_houses'))]
 for i, (cx, h, z) in enumerate(((470, 430, -342), (820, 420, -346), (1170, 424, -350), (1530, 480, -354))):
     N.piece('N60_house_%d' % i, houses[i], at_h(houses[i], cx, 908, h), z, HOUSE_T, core=(200, 180, 150), glow='house', shadow_gap=26)
 tree = cut('u64_np_tree')
-N.piece('N64_tree', tree, at_h(tree, 1840, ground(-300) + 10, 520), -300, (0.8, 0.8, 0.9), glow='bulbs', shadow_gap=24)
+N.piece('N64_tree', tree, on_ground(tree, 1840, -300, 520, 10), -300, (0.8, 0.8, 0.9), glow='bulbs', shadow_gap=24)
 
 # ---- the workshop, its elves, the signpost and the fence ----
 N.set = 'np_workshop'
@@ -68,8 +65,8 @@ N.piece('N63_pole', post, at_h(post, 1640, 1140, 600), 118, (0.72, 0.7, 0.86), s
 # ---- the end of the line: past the station, the buffer, the giant tree, the town's elves around it
 #      (all off the approved frame to the right; the camera finds them when the town celebrates) ----
 N.set = 'np_finale'
-N.piece('N64_giant_tree', tree, at_h(tree, 2560, ground(-420) + 2, 1500), -420, (0.84, 0.84, 0.94), glow='bulbs', shadow_on=False)   # no shadow thrown on the sky
-N.piece('N63_buffer', fence, at_h(fence, 2140, ground(-112) + 26, 170), -111, SNOW_T, shadow_gap=16)   # the end of the line
+N.piece('N64_giant_tree', tree, on_ground(tree, 2560, -420, 1500, 2), -420, (0.84, 0.84, 0.94), glow='bulbs', shadow_on=False)   # no shadow thrown on the sky
+N.piece('N63_buffer', fence, on_ground(fence, 2140, -112, 170, 26), -111, SNOW_T, shadow_gap=16)   # the end of the line
 # (the elves stand either side of Santa's sleigh, which waits under the tree with its team harnessed)
 for i, (who, cx, z) in enumerate((('elf_girl', 1965, -150), ('elf_jolly', 2115, -146), ('elf_dreamy', 3175, -148), ('elf_wink', 3340, -144))):
     img = cut(who)
@@ -116,7 +113,7 @@ for i, (cx, cz, img) in enumerate(((2860, sz + 4, car[0]), (2905, sz - 14, car[1
     if img is None:
         continue
     h = 205 if i == 0 else 196
-    r = at_h(img, cx, ground(cz) + 4, h)
+    r = on_ground(img, cx, cz, h, 4)
     name = 'N65_caribou_%d' % i
     N.piece(name, img, r, cz, (0.86, 0.84, 0.9), shadow_gap=18, anim={'bob': {'phase': 0.8 + i * 1.9}}, **SLEIGH)
     # a band of bells round its middle (five of the strip's bells, stood upright)
@@ -192,7 +189,7 @@ TOYS = [('horse', 2232, 100, -150), ('bear', 2318, 100, -150), ('gift_0', 2396, 
 for i, (n, cx, h, z) in enumerate(TOYS):
     img = cut('toy_' + n)
     # (on the snow at their own depth: src/theatre/stage.js heights())
-    N.piece('N67_toy_' + n, img, at_h(img, cx, ground(z) + 1, h), z + i * 0.01, (0.9, 0.88, 0.92), shadow_gap=8, shadow_parent=True,
+    N.piece('N67_toy_' + n, img, on_ground(img, cx, z, h, 1), z + i * 0.01, (0.9, 0.88, 0.92), shadow_gap=8, shadow_parent=True,
             santa={'toy': i})
 
 # ---- the surprise on the tundra: an elf taking Santa's sleigh out for a test flight (before Santa needs
@@ -232,7 +229,7 @@ for _who in ('elf_jolly', 'elf_wink', 'elf_girl', 'elf_dreamy'):   # a different
 #      him behind a tree of the forest's F21_fir row ----
 _pk = Image.open('cut/elf_wink.png')
 _ph = 150
-N.piece('N69_peek_elf', _pk, at_h(_pk, 960, ground(-196) + 6, _ph), -196, (0.86, 0.84, 0.92), shadow_gap=10, shadow_parent=True,
+N.piece('N69_peek_elf', _pk, on_ground(_pk, 960, -196, _ph, 6), -196, (0.86, 0.84, 0.92), shadow_gap=10, shadow_parent=True,
         row={'peek': True}, pivot=[960, ground(-196) + 6])
 
 N.glows({'lantern': [(0.45, 0.3, 0.95, 0.95)], 'house': None, 'bulbs': [(0.1, 0.12, 0.9, 0.78)],

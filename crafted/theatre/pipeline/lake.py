@@ -6,7 +6,7 @@
 # [name in src/world/route.js R, cm after it]. Writes layers_lake/.
 from PIL import Image
 from comps import split
-from craftlib import Layout
+from craftlib import Layout, ground
 
 K = Layout('layers_lake', 'lake')
 cut = lambda n: Image.open('cut/%s.png' % n)
@@ -85,7 +85,7 @@ def shore(set_name, sgn):
     K.piece(set_name + '_cattails', cattails, rect_h(cattails, cx(-80) + 150 * sgn, 990, 210), -80, SNOW_T, shadow_gap=18, flip=sgn < 0)
     if sgn > 0:                                    # at the lake's edge: a warning
         th = cut('sign_thin_ice')
-        K.piece(set_name + '_sign', th, rect_h(th, cx(-250) + 640, 540 + 363 * 910 / 1050 - 30, 250), -250, SNOW_T, shadow_gap=14)   # in the far bank, ahead
+        K.piece(set_name + '_sign', th, rect_h(th, cx(-250) + 640, ground(-250) - 30, 250), -250, SNOW_T, shadow_gap=14)   # in the far bank, ahead
     K.piece(set_name + '_drift', drift0, rect_h(drift0, cx(104), 1196, 330), 104, (0.74, 0.75, 0.92), shadow_gap=26, flip=sgn < 0)
 
 

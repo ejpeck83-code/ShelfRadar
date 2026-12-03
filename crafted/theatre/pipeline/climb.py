@@ -15,7 +15,7 @@ import json
 import numpy as np
 from PIL import Image, ImageFilter
 from comps import split
-from craftlib import Layout
+from craftlib import Layout, ground, on_ground
 from climbspec import TUNNEL, PLUNGE, PX_PER_CM, rail_top
 from hero import XL, px_at
 
@@ -25,8 +25,6 @@ ROCK_T, PEAK_T, FAR_T = (0.64, 0.66, 0.84), (0.52, 0.57, 0.8), (0.44, 0.48, 0.72
 CLIMBING = {'from': ['CLIMB', 10], 'to': ['CREST', -30]}
 
 
-def ground(z):
-    return 540 + 363 * 910 / (800 - z)
 
 
 def at_h(img, cx, bottom, h):
@@ -67,7 +65,7 @@ def near(name, img, cx, h, z, k):
 
 
 def back(name, img, cx, h, z, k):
-    C.piece(name, img, at_h(img, cx, ground(z) + 10, h), z, ROCK_T, shadow_gap=14, row=dict(CLIMBING, id=name, fy=1, whole=True, overlap=-k))
+    C.piece(name, img, on_ground(img, cx, z, h, 10), z, ROCK_T, shadow_gap=14, row=dict(CLIMBING, id=name, fy=1, whole=True, overlap=-k))
 
 
 rocks = [cut('ice_rock_%d' % i) for i in range(8)]

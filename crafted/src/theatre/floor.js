@@ -67,6 +67,17 @@ export class Floor {
     this.lastCx = null;
   }
 
+  // the floor's height (world) at world x and depth z, or null where there is none (a gap, out of range)
+  heightAt(x, z) {
+    const zs = this.zs;
+    if (z < zs[0] || z > zs[zs.length - 1]) return null;
+    const r = this.ride.rAt(x);
+    if (this.gaps.some(([a, b, zk = -Infinity]) => r > a && r < b && z > zk)) return null;
+    let j = 0; while (j < zs.length - 2 && z > zs[j + 1]) j++;
+    const t = (z - zs[j]) / (zs[j + 1] - zs[j]);
+    return this.base[j] + t * (this.base[j + 1] - this.base[j]) + (this.fy[j] + t * (this.fy[j + 1] - this.fy[j])) * this.st.pathY(x);
+  }
+
   // the camera is at cx (from the hero view): lay the floor out under the view
   update(cx) {
     if (this.lastCx !== null && Math.abs(cx - this.lastCx) < 1e-3 && !this.dirty) return;

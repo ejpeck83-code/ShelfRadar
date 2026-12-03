@@ -424,9 +424,20 @@ for p in scene:
     if p['img'] not in feet:
         a = Image.open(os.path.join(ART, p['img'])).convert('RGBA').getchannel('A').point(lambda v: 255 if v > 128 else 0)
         box = a.getbbox()
-        feet[p['img']] = round((a.height - box[3]) / a.height, 4) if box else 0
-    if feet[p['img']] > 0:
-        p['foot'] = feet[p['img']]
+        foot = round((a.height - box[3]) / a.height, 4) if box else 0
+        # span: what of its width the artwork's bottom covers (its feet, its base: the contact shadow's width)
+        span = None
+        if box:
+            band = max(2, round((box[3] - box[1]) * 0.06))
+            sb = a.crop((0, box[3] - band, a.width, box[3])).getbbox()
+            if sb:
+                span = [round(sb[0] / a.width, 3), round(sb[2] / a.width, 3)]
+        feet[p['img']] = (foot, span)
+    foot, span = feet[p['img']]
+    if foot > 0:
+        p['foot'] = foot
+    if span:
+        p['span'] = span
 
 json.dump({'meta': meta, 'pieces': scene}, open(OUT + '/scene.json', 'w'), indent=1)
 size = sum(os.path.getsize(os.path.join(ART, f)) for f in os.listdir(ART))

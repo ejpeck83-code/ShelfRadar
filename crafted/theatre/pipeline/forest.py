@@ -9,7 +9,7 @@ import json
 import numpy as np
 from PIL import Image
 from comps import split
-from craftlib import Layout
+from craftlib import Layout, ground, on_ground
 from hero import XL, px_at
 
 F = Layout('layers_forest', 'forest')
@@ -22,9 +22,6 @@ GAP1, GAP2 = [CREEK1 - 46, CREEK1 + 46], [TW0 - 8, TW1 + 8]
 TREE_T, NEAR_T, PROP_T, WOOD_T = (0.5, 0.56, 0.74), (0.34, 0.4, 0.56), (0.64, 0.64, 0.8), (0.82, 0.8, 0.92)
 
 
-def ground(z):
-    """The snow at rail height on the hero frame at depth z."""
-    return 540 + 363 * 910 / (800 - z)
 
 
 def at_h(img, cx, bottom, h):
@@ -38,7 +35,7 @@ COCOA_GAP = [640, 880]                     # nothing near the lens while the coa
 
 def scatter(name, img, cx, h, z, tint, k, gap, **kw):
     """A row of one piece every so often along the forest: period = (1 + k) x its width."""
-    F.piece(name, img, at_h(img, cx, ground(z) + 10, h), z, tint, shadow_gap=gap,
+    F.piece(name, img, on_ground(img, cx, z, h, 10), z, tint, shadow_gap=gap,
             row=dict(FOREST, id=name, fy=1, whole=True, overlap=-k, gaps=[GAP1, OWL_GAP]), **kw)
 
 
@@ -93,22 +90,22 @@ climb_row('C31_little', cut('forest_tree_little'), 1200, ground(-180) + 10, 220,
 climb_row('C31_snowfir', cut('forest_tree_snowfir'), 600, ground(-190) + 10, 240, -190, TREE_T, 7.3, 16)
 F.set = 'summit_sign'
 ss = cut('forest_sign_summit')
-F.piece('C32_summit_sign', ss, at_h(ss, 1850, ground(-170) + 14, 250), -170, PROP_T, shadow_gap=14)   # behind the line
+F.piece('C32_summit_sign', ss, on_ground(ss, 1850, -170, 250, 14), -170, PROP_T, shadow_gap=14)   # behind the line
 
 # ---- the woodland: the sign at the forest's edge; a deer and a hopping rabbit in a glade; a fox by a
 #      stump and a squirrel on a log; an owl on its branch, up in a pine ----
 F.set = 'forest_sign'
 sg = cut('forest_sign')
-F.piece('F24_sign', sg, at_h(sg, 1460, ground(-60) + 12, 230), -60, PROP_T, shadow_gap=14)
+F.piece('F24_sign', sg, on_ground(sg, 1460, -60, 230, 12), -60, PROP_T, shadow_gap=14)
 F.set = 'forest_glade'
-F.piece('F25_deer', cut('wood_deer'), at_h(cut('wood_deer'), 1780, ground(-200) + 8, 300), -200, WOOD_T, shadow_gap=18, shadow_parent=True,
+F.piece('F25_deer', cut('wood_deer'), on_ground(cut('wood_deer'), 1780, -200, 300, 8), -200, WOOD_T, shadow_gap=18, shadow_parent=True,
         anim={'graze': {'phase': 0.4}})
-F.piece('F25_rabbit', cut('wood_rabbit'), at_h(cut('wood_rabbit'), 1350, ground(-50) + 6, 120), -50, WOOD_T, shadow_gap=10, shadow_parent=True,
+F.piece('F25_rabbit', cut('wood_rabbit'), on_ground(cut('wood_rabbit'), 1350, -50, 120, 6), -50, WOOD_T, shadow_gap=10, shadow_parent=True,
         anim={'hop': {'span': 260, 'speed': 0.55}})
 F.set = 'forest_stump'
 st = cut('forest_stump_big')
-F.piece('F26_stump', st, at_h(st, 1900, ground(-170) - 3, 130), -170, PROP_T, shadow_gap=14)
-F.piece('F26_fox', cut('wood_fox'), at_h(cut('wood_fox'), 1730, ground(-168) - 1, 170), -168, WOOD_T, shadow_gap=14, shadow_parent=True,
+F.piece('F26_stump', st, on_ground(st, 1900, -170, 130, -3), -170, PROP_T, shadow_gap=14)
+F.piece('F26_fox', cut('wood_fox'), on_ground(cut('wood_fox'), 1730, -168, 170, -1), -168, WOOD_T, shadow_gap=14, shadow_parent=True,
         anim={'bob': {'phase': 0.9}})
 lg = cut('forest_log')
 F.piece('F26_log', lg, at_h(lg, 1500, 1036, 120), 70, PROP_T, shadow_gap=18)
@@ -116,7 +113,7 @@ F.piece('F26_squirrel', cut('wood_squirrel'), at_h(cut('wood_squirrel'), 1450, 9
         anim={'bob': {'phase': 2.2}})
 F.set = 'forest_owl'
 pi = cut('forest_tree_pine')                                      # a dark pine: the white owl shows against it
-F.piece('F27_pine', pi, at_h(pi, 1560, ground(-210) + 10, 560), -210, TREE_T, shadow_gap=20)
+F.piece('F27_pine', pi, on_ground(pi, 1560, -210, 560, 10), -210, TREE_T, shadow_gap=20)
 F.piece('F27_owl', cut('wood_owl'), at_h(cut('wood_owl'), 1590, ground(-210) + 10 - 300, 140), -208, (0.9, 0.88, 0.96), shadow_gap=12, shadow_parent=True,
         anim={'bob': {'phase': 1.4}})
 

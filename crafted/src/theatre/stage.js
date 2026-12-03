@@ -254,6 +254,7 @@ export class Stage {
   // Its glow, halo and shadow (named after it) and anything placed on it (on: its name) move with it.
   heights(pieces) {
     const lift = new Map();
+    this.grounded = new Set();            // the pieces on the stage floor (each gets a contact shadow: ground())
     for (const L of pieces) {
       if (!L.rect || L.parent || L.car || L.row || L.floor || L.fold || L.shadow || L.add || !L.set) continue;
       const p = this.place(L.rect, L.z), foot = (L.foot || 0) * p.h;
@@ -269,6 +270,7 @@ export class Stage {
       } else if (L.z >= GROUND_Z[0] && L.z <= GROUND_Z[1] && Math.abs(L.rect[3] - GROUND(L.z)) <= 45) {
         const cx = (L.rect[0] + L.rect[2]) / 2, g = GROUND(L.z);
         lift.set(L.name, this.groundY(L.z) - this.world(cx, g, L.z)[1]);   // (a straight move: the artwork keeps its own bottom where it was drawn)
+        this.grounded.add(L.name);
       }
     }
     // a part of a piece with its own feet on the ground line (the sleigh's runners, its team) moves with
@@ -280,6 +282,8 @@ export class Stage {
       if (Math.abs(L.rect[3] - GROUND(L.z)) > 12) continue;
       const cx = (L.rect[0] + L.rect[2]) / 2, g = GROUND(L.z);
       lift.set(L.name, this.groundY(L.z) - this.world(cx, g, L.z)[1] - carried(L));
+      this.grounded.add(L.name);
+      for (let q = by.get(L.parent); q; q = by.get(q.parent)) this.grounded.delete(q.name);   // (the sleigh's body is up on its runners)
     }
     for (let round = 0; round < 2; round++) {   // (twice: the mitten follows the lamp, its shadow the mitten)
       const bases = [...lift.keys()].sort((a, b) => b.length - a.length);
@@ -409,10 +413,11 @@ export class Stage {
     if (L.stand) {                        // stand on the deck (lift: frame px above it, a stacked present)
       const dy = this.deckY(L.set);
       if (!L.lift) {                      // and its soft contact shadow
-        const cs = new THREE.Mesh(new THREE.PlaneGeometry(p.w * 0.95, 16), new THREE.MeshBasicMaterial({ map: this.blob, color: 0, transparent: true, opacity: 0.55, depthWrite: false }));
+        const [sw, sx] = this.footprint(L, p);
+        const cs = new THREE.Mesh(new THREE.PlaneGeometry(sw, 16), new THREE.MeshBasicMaterial({ map: this.blob, color: 0, transparent: true, opacity: 0.55, depthWrite: false }));
         cs.rotation.x = -Math.PI / 2;
         cs.userData.contact = true;
-        cs.position.set(p.cx + 2, dy + 0.2, L.z - 2);
+        cs.position.set(p.cx + sx + 2, dy + 0.2, L.z - 2);
         if (L.board != null) { cs.position.sub(grp.position); grp.add(cs); }   // a traveller takes it along
         else parentObj.add(cs);
         this.add(L.z - 0.5, cs);
@@ -430,6 +435,29 @@ export class Stage {
     const node = { L, group: grp, card, mat, authored, base: grp.position.clone(), p };
     if (L.bend) node.bend = { geo, base: Float32Array.from(geo.attributes.position.array) };
     this.nodes.set(L.name, node);
+    if (this.grounded.has(L.name)) this.ground(node);
+  }
+
+  // the width of a piece's contact shadow and its centre's offset from the card's: what its artwork's
+  // bottom covers (span, from the export), a little wider; the whole card's width without it
+  footprint(L, p) {
+    if (!L.span) return [p.w * 0.95, 0];
+    const [u0, u1] = L.span, w = (u1 - u0) * p.w;
+    return [w * 1.15 + 6, ((u0 + u1) / 2 - 0.5) * p.w];
+  }
+
+  // a piece on the stage floor: its soft contact shadow, on the felt under it. It's laid on the floor
+  // each frame by the ride (Ride.contacts(): it stays on the snow when the piece hops or flies, fading
+  // as it rises), so it hangs off the stage's root, not the piece
+  ground(n) {
+    const [sw, sx] = this.footprint(n.L, n.p);
+    const cs = new THREE.Mesh(new THREE.PlaneGeometry(sw, THREE.MathUtils.clamp(sw * 0.22, 16, 44)),
+      new THREE.MeshBasicMaterial({ map: this.blob, color: 0, transparent: true, opacity: 0, depthWrite: false }));
+    cs.rotation.x = -Math.PI / 2;
+    cs.userData.contact = true; cs.visible = false;
+    this.root.add(cs);
+    this.add(n.L.z - 0.5, cs);
+    (this.contacts ||= []).push({ cs, n, dx: sx });
   }
 
   // a set piece that bends to the line: each column moved by how far the track under it departs from

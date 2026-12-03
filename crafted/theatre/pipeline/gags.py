@@ -12,7 +12,7 @@ import json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from comps import split
-from craftlib import Layout
+from craftlib import Layout, ground
 
 G = Layout('layers_gags', 'lake_skaters')
 ps = split(Image.open('cut/u84_gags.png'))
@@ -108,8 +108,6 @@ G.piece('G_mitten_pole', mitt.rotate(-8, expand=True, resample=Image.BICUBIC), p
         gag={'kind': 'mitten'})
 
 # ---- the penguin in the conductor's cap: hides in the forest instead of the elf, some rides ----
-def ground(z):
-    return 540 + 363 * 910 / (800 - z)
 ph_ = 140
 w_ = ph_ * peng.width / peng.height
 G.piece('N69_peek_penguin', peng, [960 - w_ / 2, ground(-196) + 6 - ph_, 960 + w_ / 2, ground(-196) + 6], -196, (0.86, 0.84, 0.92), shadow_gap=10,

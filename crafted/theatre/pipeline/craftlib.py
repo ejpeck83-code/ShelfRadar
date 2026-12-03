@@ -6,7 +6,24 @@ import json, os
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
-DECK_Z, DECK_Y = -148, 846                     # the platform's front lip on the hero frame (as prep.py)
+# The two floors every set stands on. These mirror src/theatre/stage.js (GROUND, deckY); change one,
+# change both. A piece's bottom is placed at ground(z) + tuck, where tuck is how far the card's own
+# bottom edge (its painted shadow, its snow lip) sits below where its feet read: the engine then moves
+# it onto the real floor (stage.heights), so tuck only needs to be right to a few px.
+GROUND_HORIZON, GROUND_K = 540, 363 * 910     # the snow at rail height: 540 + K / (800 - z)
+DECK_Z, DECK_Y = -148, 846                     # the platform's front lip on the hero frame
+
+
+def ground(z):
+    """The snow at rail height on the hero frame at depth z (the track's ground plane)."""
+    return GROUND_HORIZON + GROUND_K / (800 - z)
+
+
+def on_ground(img, cx, z, h, tuck=0):
+    """A card h tall, centred on cx, standing on the snow at depth z: its rect on the hero frame."""
+    w = h * img.width / img.height
+    b = ground(z) + tuck
+    return [cx - w / 2, b - h, cx + w / 2, b]
 
 
 def deck_y(z):
